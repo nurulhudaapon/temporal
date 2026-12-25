@@ -1,15 +1,17 @@
-//! Zig bindings for temporal_capi, generated from `src/lib.h`. Do not edit.
-//!
-//! Regenerate with `zig build bindings` (run in `lib/`), e.g. after bumping
-//! `temporal_rs`. That runs the official translate-c package
-//! (https://codeberg.org/ziglang/translate-c) with `link_libc = false` and
-//! `default_init = true`, then `tools/trim_bindings.zig`, which removes
-//! the imports and the macros translate-c appends.
-
 const __root = @This();
+pub const __builtin = @import("c_builtins");
+pub const __helpers = @import("helpers");
 
 pub const struct_FILE = opaque {};
 pub const FILE = struct_FILE;
+pub const int8_t = i8;
+pub const uint8_t = u8;
+pub const int16_t = i16;
+pub const uint16_t = u16;
+pub const int32_t = i32;
+pub const uint32_t = u32;
+pub const int64_t = i64;
+pub const uint64_t = u64;
 pub const int_least8_t = i8;
 pub const uint_least8_t = u8;
 pub const int_least16_t = i16;
@@ -18,18 +20,21 @@ pub const int_least32_t = i32;
 pub const uint_least32_t = u32;
 pub const int_least64_t = i64;
 pub const uint_least64_t = u64;
+pub const intptr_t = isize;
+pub const uintptr_t = usize;
+pub const size_t = usize;
 pub const ptrdiff_t = c_long;
 pub const @"bool" = bool;
 pub const char16_t = uint_least16_t;
 pub const char32_t = uint_least32_t;
 comptime {
-    if (!(@sizeOf(u8) == @sizeOf(u8))) @compileError("static assertion failed \"your architecture's `char` is not 8 bits\"");
+    if (!(@as(usize, @sizeOf(u8)) == @as(usize, @sizeOf(u8)))) @compileError("static assertion failed \"your architecture's `char` is not 8 bits\"");
 }
 comptime {
-    if (!(@sizeOf(char16_t) == @sizeOf(u16))) @compileError("static assertion failed \"your architecture's `char16_t` is not 16 bits\"");
+    if (!(@as(usize, @sizeOf(char16_t)) == @as(usize, @sizeOf(u16)))) @compileError("static assertion failed \"your architecture's `char16_t` is not 16 bits\"");
 }
 comptime {
-    if (!(@sizeOf(char32_t) == @sizeOf(u32))) @compileError("static assertion failed \"your architecture's `char32_t` is not 32 bits\"");
+    if (!(@as(usize, @sizeOf(char32_t)) == @as(usize, @sizeOf(u32)))) @compileError("static assertion failed \"your architecture's `char32_t` is not 32 bits\"");
 }
 pub const struct_DiplomatWrite = extern struct {
     context: ?*anyopaque = null,
@@ -46,6 +51,7 @@ pub const struct_DiplomatWrite = extern struct {
     pub const destroy = __root.diplomat_buffer_write_destroy;
 };
 pub const DiplomatWrite = struct_DiplomatWrite;
+pub extern fn diplomat_is_utf8_str(buf: [*c]const u8, len: usize) @"bool";
 pub extern fn diplomat_is_str(buf: [*c]const u8, len: usize) @"bool";
 pub const struct_DiplomatI8View = extern struct {
     data: [*c]const i8 = null,
@@ -66,7 +72,7 @@ const union_unnamed_1 = extern union {
     ok: i8,
 };
 pub const struct_OptionI8 = extern struct {
-    unnamed_0: union_unnamed_1 = @import("std").mem.zeroes(union_unnamed_1),
+    unnamed_0: union_unnamed_1 = __helpers.zeroes(union_unnamed_1),
     is_ok: @"bool" = false,
 };
 pub const OptionI8 = struct_OptionI8;
@@ -74,7 +80,7 @@ const union_unnamed_2 = extern union {
     ok: DiplomatI8View,
 };
 pub const struct_OptionI8View = extern struct {
-    unnamed_0: union_unnamed_2 = @import("std").mem.zeroes(union_unnamed_2),
+    unnamed_0: union_unnamed_2 = __helpers.zeroes(union_unnamed_2),
     is_ok: @"bool" = false,
 };
 pub const OptionI8View = struct_OptionI8View;
@@ -82,7 +88,7 @@ const union_unnamed_3 = extern union {
     ok: DiplomatI8ViewMut,
 };
 pub const struct_OptionI8ViewMut = extern struct {
-    unnamed_0: union_unnamed_3 = @import("std").mem.zeroes(union_unnamed_3),
+    unnamed_0: union_unnamed_3 = __helpers.zeroes(union_unnamed_3),
     is_ok: @"bool" = false,
 };
 pub const OptionI8ViewMut = struct_OptionI8ViewMut;
@@ -90,7 +96,7 @@ const union_unnamed_4 = extern union {
     ok: DiplomatI8Array,
 };
 pub const struct_OptionI8Array = extern struct {
-    unnamed_0: union_unnamed_4 = @import("std").mem.zeroes(union_unnamed_4),
+    unnamed_0: union_unnamed_4 = __helpers.zeroes(union_unnamed_4),
     is_ok: @"bool" = false,
 };
 pub const OptionI8Array = struct_OptionI8Array;
@@ -113,7 +119,7 @@ const union_unnamed_5 = extern union {
     ok: u8,
 };
 pub const struct_OptionU8 = extern struct {
-    unnamed_0: union_unnamed_5 = @import("std").mem.zeroes(union_unnamed_5),
+    unnamed_0: union_unnamed_5 = __helpers.zeroes(union_unnamed_5),
     is_ok: @"bool" = false,
 };
 pub const OptionU8 = struct_OptionU8;
@@ -121,7 +127,7 @@ const union_unnamed_6 = extern union {
     ok: DiplomatU8View,
 };
 pub const struct_OptionU8View = extern struct {
-    unnamed_0: union_unnamed_6 = @import("std").mem.zeroes(union_unnamed_6),
+    unnamed_0: union_unnamed_6 = __helpers.zeroes(union_unnamed_6),
     is_ok: @"bool" = false,
 };
 pub const OptionU8View = struct_OptionU8View;
@@ -129,7 +135,7 @@ const union_unnamed_7 = extern union {
     ok: DiplomatU8ViewMut,
 };
 pub const struct_OptionU8ViewMut = extern struct {
-    unnamed_0: union_unnamed_7 = @import("std").mem.zeroes(union_unnamed_7),
+    unnamed_0: union_unnamed_7 = __helpers.zeroes(union_unnamed_7),
     is_ok: @"bool" = false,
 };
 pub const OptionU8ViewMut = struct_OptionU8ViewMut;
@@ -137,7 +143,7 @@ const union_unnamed_8 = extern union {
     ok: DiplomatU8Array,
 };
 pub const struct_OptionU8Array = extern struct {
-    unnamed_0: union_unnamed_8 = @import("std").mem.zeroes(union_unnamed_8),
+    unnamed_0: union_unnamed_8 = __helpers.zeroes(union_unnamed_8),
     is_ok: @"bool" = false,
 };
 pub const OptionU8Array = struct_OptionU8Array;
@@ -160,7 +166,7 @@ const union_unnamed_9 = extern union {
     ok: i16,
 };
 pub const struct_OptionI16 = extern struct {
-    unnamed_0: union_unnamed_9 = @import("std").mem.zeroes(union_unnamed_9),
+    unnamed_0: union_unnamed_9 = __helpers.zeroes(union_unnamed_9),
     is_ok: @"bool" = false,
 };
 pub const OptionI16 = struct_OptionI16;
@@ -168,7 +174,7 @@ const union_unnamed_10 = extern union {
     ok: DiplomatI16View,
 };
 pub const struct_OptionI16View = extern struct {
-    unnamed_0: union_unnamed_10 = @import("std").mem.zeroes(union_unnamed_10),
+    unnamed_0: union_unnamed_10 = __helpers.zeroes(union_unnamed_10),
     is_ok: @"bool" = false,
 };
 pub const OptionI16View = struct_OptionI16View;
@@ -176,7 +182,7 @@ const union_unnamed_11 = extern union {
     ok: DiplomatI16ViewMut,
 };
 pub const struct_OptionI16ViewMut = extern struct {
-    unnamed_0: union_unnamed_11 = @import("std").mem.zeroes(union_unnamed_11),
+    unnamed_0: union_unnamed_11 = __helpers.zeroes(union_unnamed_11),
     is_ok: @"bool" = false,
 };
 pub const OptionI16ViewMut = struct_OptionI16ViewMut;
@@ -184,7 +190,7 @@ const union_unnamed_12 = extern union {
     ok: DiplomatI16Array,
 };
 pub const struct_OptionI16Array = extern struct {
-    unnamed_0: union_unnamed_12 = @import("std").mem.zeroes(union_unnamed_12),
+    unnamed_0: union_unnamed_12 = __helpers.zeroes(union_unnamed_12),
     is_ok: @"bool" = false,
 };
 pub const OptionI16Array = struct_OptionI16Array;
@@ -207,7 +213,7 @@ const union_unnamed_13 = extern union {
     ok: u16,
 };
 pub const struct_OptionU16 = extern struct {
-    unnamed_0: union_unnamed_13 = @import("std").mem.zeroes(union_unnamed_13),
+    unnamed_0: union_unnamed_13 = __helpers.zeroes(union_unnamed_13),
     is_ok: @"bool" = false,
 };
 pub const OptionU16 = struct_OptionU16;
@@ -215,7 +221,7 @@ const union_unnamed_14 = extern union {
     ok: DiplomatU16View,
 };
 pub const struct_OptionU16View = extern struct {
-    unnamed_0: union_unnamed_14 = @import("std").mem.zeroes(union_unnamed_14),
+    unnamed_0: union_unnamed_14 = __helpers.zeroes(union_unnamed_14),
     is_ok: @"bool" = false,
 };
 pub const OptionU16View = struct_OptionU16View;
@@ -223,7 +229,7 @@ const union_unnamed_15 = extern union {
     ok: DiplomatU16ViewMut,
 };
 pub const struct_OptionU16ViewMut = extern struct {
-    unnamed_0: union_unnamed_15 = @import("std").mem.zeroes(union_unnamed_15),
+    unnamed_0: union_unnamed_15 = __helpers.zeroes(union_unnamed_15),
     is_ok: @"bool" = false,
 };
 pub const OptionU16ViewMut = struct_OptionU16ViewMut;
@@ -231,7 +237,7 @@ const union_unnamed_16 = extern union {
     ok: DiplomatU16Array,
 };
 pub const struct_OptionU16Array = extern struct {
-    unnamed_0: union_unnamed_16 = @import("std").mem.zeroes(union_unnamed_16),
+    unnamed_0: union_unnamed_16 = __helpers.zeroes(union_unnamed_16),
     is_ok: @"bool" = false,
 };
 pub const OptionU16Array = struct_OptionU16Array;
@@ -254,7 +260,7 @@ const union_unnamed_17 = extern union {
     ok: i32,
 };
 pub const struct_OptionI32 = extern struct {
-    unnamed_0: union_unnamed_17 = @import("std").mem.zeroes(union_unnamed_17),
+    unnamed_0: union_unnamed_17 = __helpers.zeroes(union_unnamed_17),
     is_ok: @"bool" = false,
 };
 pub const OptionI32 = struct_OptionI32;
@@ -262,7 +268,7 @@ const union_unnamed_18 = extern union {
     ok: DiplomatI32View,
 };
 pub const struct_OptionI32View = extern struct {
-    unnamed_0: union_unnamed_18 = @import("std").mem.zeroes(union_unnamed_18),
+    unnamed_0: union_unnamed_18 = __helpers.zeroes(union_unnamed_18),
     is_ok: @"bool" = false,
 };
 pub const OptionI32View = struct_OptionI32View;
@@ -270,7 +276,7 @@ const union_unnamed_19 = extern union {
     ok: DiplomatI32ViewMut,
 };
 pub const struct_OptionI32ViewMut = extern struct {
-    unnamed_0: union_unnamed_19 = @import("std").mem.zeroes(union_unnamed_19),
+    unnamed_0: union_unnamed_19 = __helpers.zeroes(union_unnamed_19),
     is_ok: @"bool" = false,
 };
 pub const OptionI32ViewMut = struct_OptionI32ViewMut;
@@ -278,7 +284,7 @@ const union_unnamed_20 = extern union {
     ok: DiplomatI32Array,
 };
 pub const struct_OptionI32Array = extern struct {
-    unnamed_0: union_unnamed_20 = @import("std").mem.zeroes(union_unnamed_20),
+    unnamed_0: union_unnamed_20 = __helpers.zeroes(union_unnamed_20),
     is_ok: @"bool" = false,
 };
 pub const OptionI32Array = struct_OptionI32Array;
@@ -301,7 +307,7 @@ const union_unnamed_21 = extern union {
     ok: u32,
 };
 pub const struct_OptionU32 = extern struct {
-    unnamed_0: union_unnamed_21 = @import("std").mem.zeroes(union_unnamed_21),
+    unnamed_0: union_unnamed_21 = __helpers.zeroes(union_unnamed_21),
     is_ok: @"bool" = false,
 };
 pub const OptionU32 = struct_OptionU32;
@@ -309,7 +315,7 @@ const union_unnamed_22 = extern union {
     ok: DiplomatU32View,
 };
 pub const struct_OptionU32View = extern struct {
-    unnamed_0: union_unnamed_22 = @import("std").mem.zeroes(union_unnamed_22),
+    unnamed_0: union_unnamed_22 = __helpers.zeroes(union_unnamed_22),
     is_ok: @"bool" = false,
 };
 pub const OptionU32View = struct_OptionU32View;
@@ -317,7 +323,7 @@ const union_unnamed_23 = extern union {
     ok: DiplomatU32ViewMut,
 };
 pub const struct_OptionU32ViewMut = extern struct {
-    unnamed_0: union_unnamed_23 = @import("std").mem.zeroes(union_unnamed_23),
+    unnamed_0: union_unnamed_23 = __helpers.zeroes(union_unnamed_23),
     is_ok: @"bool" = false,
 };
 pub const OptionU32ViewMut = struct_OptionU32ViewMut;
@@ -325,7 +331,7 @@ const union_unnamed_24 = extern union {
     ok: DiplomatU32Array,
 };
 pub const struct_OptionU32Array = extern struct {
-    unnamed_0: union_unnamed_24 = @import("std").mem.zeroes(union_unnamed_24),
+    unnamed_0: union_unnamed_24 = __helpers.zeroes(union_unnamed_24),
     is_ok: @"bool" = false,
 };
 pub const OptionU32Array = struct_OptionU32Array;
@@ -348,7 +354,7 @@ const union_unnamed_25 = extern union {
     ok: i64,
 };
 pub const struct_OptionI64 = extern struct {
-    unnamed_0: union_unnamed_25 = @import("std").mem.zeroes(union_unnamed_25),
+    unnamed_0: union_unnamed_25 = __helpers.zeroes(union_unnamed_25),
     is_ok: @"bool" = false,
 };
 pub const OptionI64 = struct_OptionI64;
@@ -356,7 +362,7 @@ const union_unnamed_26 = extern union {
     ok: DiplomatI64View,
 };
 pub const struct_OptionI64View = extern struct {
-    unnamed_0: union_unnamed_26 = @import("std").mem.zeroes(union_unnamed_26),
+    unnamed_0: union_unnamed_26 = __helpers.zeroes(union_unnamed_26),
     is_ok: @"bool" = false,
 };
 pub const OptionI64View = struct_OptionI64View;
@@ -364,7 +370,7 @@ const union_unnamed_27 = extern union {
     ok: DiplomatI64ViewMut,
 };
 pub const struct_OptionI64ViewMut = extern struct {
-    unnamed_0: union_unnamed_27 = @import("std").mem.zeroes(union_unnamed_27),
+    unnamed_0: union_unnamed_27 = __helpers.zeroes(union_unnamed_27),
     is_ok: @"bool" = false,
 };
 pub const OptionI64ViewMut = struct_OptionI64ViewMut;
@@ -372,7 +378,7 @@ const union_unnamed_28 = extern union {
     ok: DiplomatI64Array,
 };
 pub const struct_OptionI64Array = extern struct {
-    unnamed_0: union_unnamed_28 = @import("std").mem.zeroes(union_unnamed_28),
+    unnamed_0: union_unnamed_28 = __helpers.zeroes(union_unnamed_28),
     is_ok: @"bool" = false,
 };
 pub const OptionI64Array = struct_OptionI64Array;
@@ -395,7 +401,7 @@ const union_unnamed_29 = extern union {
     ok: u64,
 };
 pub const struct_OptionU64 = extern struct {
-    unnamed_0: union_unnamed_29 = @import("std").mem.zeroes(union_unnamed_29),
+    unnamed_0: union_unnamed_29 = __helpers.zeroes(union_unnamed_29),
     is_ok: @"bool" = false,
 };
 pub const OptionU64 = struct_OptionU64;
@@ -403,7 +409,7 @@ const union_unnamed_30 = extern union {
     ok: DiplomatU64View,
 };
 pub const struct_OptionU64View = extern struct {
-    unnamed_0: union_unnamed_30 = @import("std").mem.zeroes(union_unnamed_30),
+    unnamed_0: union_unnamed_30 = __helpers.zeroes(union_unnamed_30),
     is_ok: @"bool" = false,
 };
 pub const OptionU64View = struct_OptionU64View;
@@ -411,7 +417,7 @@ const union_unnamed_31 = extern union {
     ok: DiplomatU64ViewMut,
 };
 pub const struct_OptionU64ViewMut = extern struct {
-    unnamed_0: union_unnamed_31 = @import("std").mem.zeroes(union_unnamed_31),
+    unnamed_0: union_unnamed_31 = __helpers.zeroes(union_unnamed_31),
     is_ok: @"bool" = false,
 };
 pub const OptionU64ViewMut = struct_OptionU64ViewMut;
@@ -419,7 +425,7 @@ const union_unnamed_32 = extern union {
     ok: DiplomatU64Array,
 };
 pub const struct_OptionU64Array = extern struct {
-    unnamed_0: union_unnamed_32 = @import("std").mem.zeroes(union_unnamed_32),
+    unnamed_0: union_unnamed_32 = __helpers.zeroes(union_unnamed_32),
     is_ok: @"bool" = false,
 };
 pub const OptionU64Array = struct_OptionU64Array;
@@ -442,7 +448,7 @@ const union_unnamed_33 = extern union {
     ok: isize,
 };
 pub const struct_OptionIsize = extern struct {
-    unnamed_0: union_unnamed_33 = @import("std").mem.zeroes(union_unnamed_33),
+    unnamed_0: union_unnamed_33 = __helpers.zeroes(union_unnamed_33),
     is_ok: @"bool" = false,
 };
 pub const OptionIsize = struct_OptionIsize;
@@ -450,7 +456,7 @@ const union_unnamed_34 = extern union {
     ok: DiplomatIsizeView,
 };
 pub const struct_OptionIsizeView = extern struct {
-    unnamed_0: union_unnamed_34 = @import("std").mem.zeroes(union_unnamed_34),
+    unnamed_0: union_unnamed_34 = __helpers.zeroes(union_unnamed_34),
     is_ok: @"bool" = false,
 };
 pub const OptionIsizeView = struct_OptionIsizeView;
@@ -458,7 +464,7 @@ const union_unnamed_35 = extern union {
     ok: DiplomatIsizeViewMut,
 };
 pub const struct_OptionIsizeViewMut = extern struct {
-    unnamed_0: union_unnamed_35 = @import("std").mem.zeroes(union_unnamed_35),
+    unnamed_0: union_unnamed_35 = __helpers.zeroes(union_unnamed_35),
     is_ok: @"bool" = false,
 };
 pub const OptionIsizeViewMut = struct_OptionIsizeViewMut;
@@ -466,7 +472,7 @@ const union_unnamed_36 = extern union {
     ok: DiplomatIsizeArray,
 };
 pub const struct_OptionIsizeArray = extern struct {
-    unnamed_0: union_unnamed_36 = @import("std").mem.zeroes(union_unnamed_36),
+    unnamed_0: union_unnamed_36 = __helpers.zeroes(union_unnamed_36),
     is_ok: @"bool" = false,
 };
 pub const OptionIsizeArray = struct_OptionIsizeArray;
@@ -489,7 +495,7 @@ const union_unnamed_37 = extern union {
     ok: usize,
 };
 pub const struct_OptionUsize = extern struct {
-    unnamed_0: union_unnamed_37 = @import("std").mem.zeroes(union_unnamed_37),
+    unnamed_0: union_unnamed_37 = __helpers.zeroes(union_unnamed_37),
     is_ok: @"bool" = false,
 };
 pub const OptionUsize = struct_OptionUsize;
@@ -497,7 +503,7 @@ const union_unnamed_38 = extern union {
     ok: DiplomatUsizeView,
 };
 pub const struct_OptionUsizeView = extern struct {
-    unnamed_0: union_unnamed_38 = @import("std").mem.zeroes(union_unnamed_38),
+    unnamed_0: union_unnamed_38 = __helpers.zeroes(union_unnamed_38),
     is_ok: @"bool" = false,
 };
 pub const OptionUsizeView = struct_OptionUsizeView;
@@ -505,7 +511,7 @@ const union_unnamed_39 = extern union {
     ok: DiplomatUsizeViewMut,
 };
 pub const struct_OptionUsizeViewMut = extern struct {
-    unnamed_0: union_unnamed_39 = @import("std").mem.zeroes(union_unnamed_39),
+    unnamed_0: union_unnamed_39 = __helpers.zeroes(union_unnamed_39),
     is_ok: @"bool" = false,
 };
 pub const OptionUsizeViewMut = struct_OptionUsizeViewMut;
@@ -513,7 +519,7 @@ const union_unnamed_40 = extern union {
     ok: DiplomatUsizeArray,
 };
 pub const struct_OptionUsizeArray = extern struct {
-    unnamed_0: union_unnamed_40 = @import("std").mem.zeroes(union_unnamed_40),
+    unnamed_0: union_unnamed_40 = __helpers.zeroes(union_unnamed_40),
     is_ok: @"bool" = false,
 };
 pub const OptionUsizeArray = struct_OptionUsizeArray;
@@ -536,7 +542,7 @@ const union_unnamed_41 = extern union {
     ok: f32,
 };
 pub const struct_OptionF32 = extern struct {
-    unnamed_0: union_unnamed_41 = @import("std").mem.zeroes(union_unnamed_41),
+    unnamed_0: union_unnamed_41 = __helpers.zeroes(union_unnamed_41),
     is_ok: @"bool" = false,
 };
 pub const OptionF32 = struct_OptionF32;
@@ -544,7 +550,7 @@ const union_unnamed_42 = extern union {
     ok: DiplomatF32View,
 };
 pub const struct_OptionF32View = extern struct {
-    unnamed_0: union_unnamed_42 = @import("std").mem.zeroes(union_unnamed_42),
+    unnamed_0: union_unnamed_42 = __helpers.zeroes(union_unnamed_42),
     is_ok: @"bool" = false,
 };
 pub const OptionF32View = struct_OptionF32View;
@@ -552,7 +558,7 @@ const union_unnamed_43 = extern union {
     ok: DiplomatF32ViewMut,
 };
 pub const struct_OptionF32ViewMut = extern struct {
-    unnamed_0: union_unnamed_43 = @import("std").mem.zeroes(union_unnamed_43),
+    unnamed_0: union_unnamed_43 = __helpers.zeroes(union_unnamed_43),
     is_ok: @"bool" = false,
 };
 pub const OptionF32ViewMut = struct_OptionF32ViewMut;
@@ -560,7 +566,7 @@ const union_unnamed_44 = extern union {
     ok: DiplomatF32Array,
 };
 pub const struct_OptionF32Array = extern struct {
-    unnamed_0: union_unnamed_44 = @import("std").mem.zeroes(union_unnamed_44),
+    unnamed_0: union_unnamed_44 = __helpers.zeroes(union_unnamed_44),
     is_ok: @"bool" = false,
 };
 pub const OptionF32Array = struct_OptionF32Array;
@@ -583,7 +589,7 @@ const union_unnamed_45 = extern union {
     ok: f64,
 };
 pub const struct_OptionF64 = extern struct {
-    unnamed_0: union_unnamed_45 = @import("std").mem.zeroes(union_unnamed_45),
+    unnamed_0: union_unnamed_45 = __helpers.zeroes(union_unnamed_45),
     is_ok: @"bool" = false,
 };
 pub const OptionF64 = struct_OptionF64;
@@ -591,7 +597,7 @@ const union_unnamed_46 = extern union {
     ok: DiplomatF64View,
 };
 pub const struct_OptionF64View = extern struct {
-    unnamed_0: union_unnamed_46 = @import("std").mem.zeroes(union_unnamed_46),
+    unnamed_0: union_unnamed_46 = __helpers.zeroes(union_unnamed_46),
     is_ok: @"bool" = false,
 };
 pub const OptionF64View = struct_OptionF64View;
@@ -599,7 +605,7 @@ const union_unnamed_47 = extern union {
     ok: DiplomatF64ViewMut,
 };
 pub const struct_OptionF64ViewMut = extern struct {
-    unnamed_0: union_unnamed_47 = @import("std").mem.zeroes(union_unnamed_47),
+    unnamed_0: union_unnamed_47 = __helpers.zeroes(union_unnamed_47),
     is_ok: @"bool" = false,
 };
 pub const OptionF64ViewMut = struct_OptionF64ViewMut;
@@ -607,7 +613,7 @@ const union_unnamed_48 = extern union {
     ok: DiplomatF64Array,
 };
 pub const struct_OptionF64Array = extern struct {
-    unnamed_0: union_unnamed_48 = @import("std").mem.zeroes(union_unnamed_48),
+    unnamed_0: union_unnamed_48 = __helpers.zeroes(union_unnamed_48),
     is_ok: @"bool" = false,
 };
 pub const OptionF64Array = struct_OptionF64Array;
@@ -630,7 +636,7 @@ const union_unnamed_49 = extern union {
     ok: @"bool",
 };
 pub const struct_OptionBool = extern struct {
-    unnamed_0: union_unnamed_49 = @import("std").mem.zeroes(union_unnamed_49),
+    unnamed_0: union_unnamed_49 = __helpers.zeroes(union_unnamed_49),
     is_ok: @"bool" = false,
 };
 pub const OptionBool = struct_OptionBool;
@@ -638,7 +644,7 @@ const union_unnamed_50 = extern union {
     ok: DiplomatBoolView,
 };
 pub const struct_OptionBoolView = extern struct {
-    unnamed_0: union_unnamed_50 = @import("std").mem.zeroes(union_unnamed_50),
+    unnamed_0: union_unnamed_50 = __helpers.zeroes(union_unnamed_50),
     is_ok: @"bool" = false,
 };
 pub const OptionBoolView = struct_OptionBoolView;
@@ -646,7 +652,7 @@ const union_unnamed_51 = extern union {
     ok: DiplomatBoolViewMut,
 };
 pub const struct_OptionBoolViewMut = extern struct {
-    unnamed_0: union_unnamed_51 = @import("std").mem.zeroes(union_unnamed_51),
+    unnamed_0: union_unnamed_51 = __helpers.zeroes(union_unnamed_51),
     is_ok: @"bool" = false,
 };
 pub const OptionBoolViewMut = struct_OptionBoolViewMut;
@@ -654,7 +660,7 @@ const union_unnamed_52 = extern union {
     ok: DiplomatBoolArray,
 };
 pub const struct_OptionBoolArray = extern struct {
-    unnamed_0: union_unnamed_52 = @import("std").mem.zeroes(union_unnamed_52),
+    unnamed_0: union_unnamed_52 = __helpers.zeroes(union_unnamed_52),
     is_ok: @"bool" = false,
 };
 pub const OptionBoolArray = struct_OptionBoolArray;
@@ -677,7 +683,7 @@ const union_unnamed_53 = extern union {
     ok: char32_t,
 };
 pub const struct_OptionChar = extern struct {
-    unnamed_0: union_unnamed_53 = @import("std").mem.zeroes(union_unnamed_53),
+    unnamed_0: union_unnamed_53 = __helpers.zeroes(union_unnamed_53),
     is_ok: @"bool" = false,
 };
 pub const OptionChar = struct_OptionChar;
@@ -685,7 +691,7 @@ const union_unnamed_54 = extern union {
     ok: DiplomatCharView,
 };
 pub const struct_OptionCharView = extern struct {
-    unnamed_0: union_unnamed_54 = @import("std").mem.zeroes(union_unnamed_54),
+    unnamed_0: union_unnamed_54 = __helpers.zeroes(union_unnamed_54),
     is_ok: @"bool" = false,
 };
 pub const OptionCharView = struct_OptionCharView;
@@ -693,7 +699,7 @@ const union_unnamed_55 = extern union {
     ok: DiplomatCharViewMut,
 };
 pub const struct_OptionCharViewMut = extern struct {
-    unnamed_0: union_unnamed_55 = @import("std").mem.zeroes(union_unnamed_55),
+    unnamed_0: union_unnamed_55 = __helpers.zeroes(union_unnamed_55),
     is_ok: @"bool" = false,
 };
 pub const OptionCharViewMut = struct_OptionCharViewMut;
@@ -701,7 +707,7 @@ const union_unnamed_56 = extern union {
     ok: DiplomatCharArray,
 };
 pub const struct_OptionCharArray = extern struct {
-    unnamed_0: union_unnamed_56 = @import("std").mem.zeroes(union_unnamed_56),
+    unnamed_0: union_unnamed_56 = __helpers.zeroes(union_unnamed_56),
     is_ok: @"bool" = false,
 };
 pub const OptionCharArray = struct_OptionCharArray;
@@ -753,7 +759,7 @@ const union_unnamed_57 = extern union {
     ok: u8,
 };
 pub const struct_OptionString = extern struct {
-    unnamed_0: union_unnamed_57 = @import("std").mem.zeroes(union_unnamed_57),
+    unnamed_0: union_unnamed_57 = __helpers.zeroes(union_unnamed_57),
     is_ok: @"bool" = false,
 };
 pub const OptionString = struct_OptionString;
@@ -761,7 +767,7 @@ const union_unnamed_58 = extern union {
     ok: DiplomatStringView,
 };
 pub const struct_OptionStringView = extern struct {
-    unnamed_0: union_unnamed_58 = @import("std").mem.zeroes(union_unnamed_58),
+    unnamed_0: union_unnamed_58 = __helpers.zeroes(union_unnamed_58),
     is_ok: @"bool" = false,
 };
 pub const OptionStringView = struct_OptionStringView;
@@ -769,7 +775,7 @@ const union_unnamed_59 = extern union {
     ok: DiplomatStringViewMut,
 };
 pub const struct_OptionStringViewMut = extern struct {
-    unnamed_0: union_unnamed_59 = @import("std").mem.zeroes(union_unnamed_59),
+    unnamed_0: union_unnamed_59 = __helpers.zeroes(union_unnamed_59),
     is_ok: @"bool" = false,
 };
 pub const OptionStringViewMut = struct_OptionStringViewMut;
@@ -777,7 +783,7 @@ const union_unnamed_60 = extern union {
     ok: DiplomatStringArray,
 };
 pub const struct_OptionStringArray = extern struct {
-    unnamed_0: union_unnamed_60 = @import("std").mem.zeroes(union_unnamed_60),
+    unnamed_0: union_unnamed_60 = __helpers.zeroes(union_unnamed_60),
     is_ok: @"bool" = false,
 };
 pub const OptionStringArray = struct_OptionStringArray;
@@ -819,7 +825,7 @@ const union_unnamed_61 = extern union {
     ok: char16_t,
 };
 pub const struct_OptionString16 = extern struct {
-    unnamed_0: union_unnamed_61 = @import("std").mem.zeroes(union_unnamed_61),
+    unnamed_0: union_unnamed_61 = __helpers.zeroes(union_unnamed_61),
     is_ok: @"bool" = false,
 };
 pub const OptionString16 = struct_OptionString16;
@@ -827,7 +833,7 @@ const union_unnamed_62 = extern union {
     ok: DiplomatString16View,
 };
 pub const struct_OptionString16View = extern struct {
-    unnamed_0: union_unnamed_62 = @import("std").mem.zeroes(union_unnamed_62),
+    unnamed_0: union_unnamed_62 = __helpers.zeroes(union_unnamed_62),
     is_ok: @"bool" = false,
 };
 pub const OptionString16View = struct_OptionString16View;
@@ -835,7 +841,7 @@ const union_unnamed_63 = extern union {
     ok: DiplomatString16ViewMut,
 };
 pub const struct_OptionString16ViewMut = extern struct {
-    unnamed_0: union_unnamed_63 = @import("std").mem.zeroes(union_unnamed_63),
+    unnamed_0: union_unnamed_63 = __helpers.zeroes(union_unnamed_63),
     is_ok: @"bool" = false,
 };
 pub const OptionString16ViewMut = struct_OptionString16ViewMut;
@@ -843,7 +849,7 @@ const union_unnamed_64 = extern union {
     ok: DiplomatString16Array,
 };
 pub const struct_OptionString16Array = extern struct {
-    unnamed_0: union_unnamed_64 = @import("std").mem.zeroes(union_unnamed_64),
+    unnamed_0: union_unnamed_64 = __helpers.zeroes(union_unnamed_64),
     is_ok: @"bool" = false,
 };
 pub const OptionString16Array = struct_OptionString16Array;
@@ -866,7 +872,7 @@ const union_unnamed_65 = extern union {
     ok: DiplomatStringView,
 };
 pub const struct_OptionStrings = extern struct {
-    unnamed_0: union_unnamed_65 = @import("std").mem.zeroes(union_unnamed_65),
+    unnamed_0: union_unnamed_65 = __helpers.zeroes(union_unnamed_65),
     is_ok: @"bool" = false,
 };
 pub const OptionStrings = struct_OptionStrings;
@@ -874,7 +880,7 @@ const union_unnamed_66 = extern union {
     ok: DiplomatStringsView,
 };
 pub const struct_OptionStringsView = extern struct {
-    unnamed_0: union_unnamed_66 = @import("std").mem.zeroes(union_unnamed_66),
+    unnamed_0: union_unnamed_66 = __helpers.zeroes(union_unnamed_66),
     is_ok: @"bool" = false,
 };
 pub const OptionStringsView = struct_OptionStringsView;
@@ -882,7 +888,7 @@ const union_unnamed_67 = extern union {
     ok: DiplomatStringsViewMut,
 };
 pub const struct_OptionStringsViewMut = extern struct {
-    unnamed_0: union_unnamed_67 = @import("std").mem.zeroes(union_unnamed_67),
+    unnamed_0: union_unnamed_67 = __helpers.zeroes(union_unnamed_67),
     is_ok: @"bool" = false,
 };
 pub const OptionStringsViewMut = struct_OptionStringsViewMut;
@@ -890,7 +896,7 @@ const union_unnamed_68 = extern union {
     ok: DiplomatStringsArray,
 };
 pub const struct_OptionStringsArray = extern struct {
-    unnamed_0: union_unnamed_68 = @import("std").mem.zeroes(union_unnamed_68),
+    unnamed_0: union_unnamed_68 = __helpers.zeroes(union_unnamed_68),
     is_ok: @"bool" = false,
 };
 pub const OptionStringsArray = struct_OptionStringsArray;
@@ -913,7 +919,7 @@ const union_unnamed_69 = extern union {
     ok: DiplomatString16View,
 };
 pub const struct_OptionStrings16 = extern struct {
-    unnamed_0: union_unnamed_69 = @import("std").mem.zeroes(union_unnamed_69),
+    unnamed_0: union_unnamed_69 = __helpers.zeroes(union_unnamed_69),
     is_ok: @"bool" = false,
 };
 pub const OptionStrings16 = struct_OptionStrings16;
@@ -921,7 +927,7 @@ const union_unnamed_70 = extern union {
     ok: DiplomatStrings16View,
 };
 pub const struct_OptionStrings16View = extern struct {
-    unnamed_0: union_unnamed_70 = @import("std").mem.zeroes(union_unnamed_70),
+    unnamed_0: union_unnamed_70 = __helpers.zeroes(union_unnamed_70),
     is_ok: @"bool" = false,
 };
 pub const OptionStrings16View = struct_OptionStrings16View;
@@ -929,7 +935,7 @@ const union_unnamed_71 = extern union {
     ok: DiplomatStrings16ViewMut,
 };
 pub const struct_OptionStrings16ViewMut = extern struct {
-    unnamed_0: union_unnamed_71 = @import("std").mem.zeroes(union_unnamed_71),
+    unnamed_0: union_unnamed_71 = __helpers.zeroes(union_unnamed_71),
     is_ok: @"bool" = false,
 };
 pub const OptionStrings16ViewMut = struct_OptionStrings16ViewMut;
@@ -937,10 +943,11 @@ const union_unnamed_72 = extern union {
     ok: DiplomatStrings16Array,
 };
 pub const struct_OptionStrings16Array = extern struct {
-    unnamed_0: union_unnamed_72 = @import("std").mem.zeroes(union_unnamed_72),
+    unnamed_0: union_unnamed_72 = __helpers.zeroes(union_unnamed_72),
     is_ok: @"bool" = false,
 };
 pub const OptionStrings16Array = struct_OptionStrings16Array;
+pub extern fn diplomat_array_write_create(buf: [*c]u8, buf_size: usize) DiplomatWrite;
 pub extern fn diplomat_simple_write(buf: [*c]u8, buf_size: usize) DiplomatWrite;
 pub extern fn diplomat_buffer_write_create(cap: usize) [*c]DiplomatWrite;
 pub extern fn diplomat_buffer_write_get_bytes(t: [*c]DiplomatWrite) [*c]u8;
@@ -969,7 +976,7 @@ const union_unnamed_73 = extern union {
     ok: AnyCalendarKind,
 };
 pub const struct_AnyCalendarKind_option = extern struct {
-    unnamed_0: union_unnamed_73 = @import("std").mem.zeroes(union_unnamed_73),
+    unnamed_0: union_unnamed_73 = __helpers.zeroes(union_unnamed_73),
     is_ok: @"bool" = false,
 };
 pub const AnyCalendarKind_option = struct_AnyCalendarKind_option;
@@ -977,7 +984,7 @@ const union_unnamed_74 = extern union {
     ok: AnyCalendarKind,
 };
 pub const struct_temporal_AnyCalendarKind_get_for_str_result = extern struct {
-    unnamed_0: union_unnamed_74 = @import("std").mem.zeroes(union_unnamed_74),
+    unnamed_0: union_unnamed_74 = __helpers.zeroes(union_unnamed_74),
     is_ok: @"bool" = false,
 };
 pub const temporal_AnyCalendarKind_get_for_str_result = struct_temporal_AnyCalendarKind_get_for_str_result;
@@ -986,7 +993,7 @@ const union_unnamed_75 = extern union {
     ok: AnyCalendarKind,
 };
 pub const struct_temporal_AnyCalendarKind_parse_temporal_calendar_string_result = extern struct {
-    unnamed_0: union_unnamed_75 = @import("std").mem.zeroes(union_unnamed_75),
+    unnamed_0: union_unnamed_75 = __helpers.zeroes(union_unnamed_75),
     is_ok: @"bool" = false,
 };
 pub const temporal_AnyCalendarKind_parse_temporal_calendar_string_result = struct_temporal_AnyCalendarKind_parse_temporal_calendar_string_result;
@@ -1002,20 +1009,20 @@ const union_unnamed_76 = extern union {
     ok: ErrorKind,
 };
 pub const struct_ErrorKind_option = extern struct {
-    unnamed_0: union_unnamed_76 = @import("std").mem.zeroes(union_unnamed_76),
+    unnamed_0: union_unnamed_76 = __helpers.zeroes(union_unnamed_76),
     is_ok: @"bool" = false,
 };
 pub const ErrorKind_option = struct_ErrorKind_option;
 pub const struct_TemporalError = extern struct {
-    kind: ErrorKind = @import("std").mem.zeroes(ErrorKind),
-    msg: OptionStringView = @import("std").mem.zeroes(OptionStringView),
+    kind: ErrorKind = __helpers.zeroes(ErrorKind),
+    msg: OptionStringView = __helpers.zeroes(OptionStringView),
 };
 pub const TemporalError = struct_TemporalError;
 const union_unnamed_77 = extern union {
     ok: TemporalError,
 };
 pub const struct_TemporalError_option = extern struct {
-    unnamed_0: union_unnamed_77 = @import("std").mem.zeroes(union_unnamed_77),
+    unnamed_0: union_unnamed_77 = __helpers.zeroes(union_unnamed_77),
     is_ok: @"bool" = false,
 };
 pub const TemporalError_option = struct_TemporalError_option;
@@ -1036,7 +1043,7 @@ const union_unnamed_78 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Calendar_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_78 = @import("std").mem.zeroes(union_unnamed_78),
+    unnamed_0: union_unnamed_78 = __helpers.zeroes(union_unnamed_78),
     is_ok: @"bool" = false,
 };
 pub const temporal_Calendar_from_utf8_result = struct_temporal_Calendar_from_utf8_result;
@@ -1046,16 +1053,16 @@ pub extern fn temporal_Calendar_identifier(self: ?*const Calendar) DiplomatStrin
 pub extern fn temporal_Calendar_kind(self: ?*const Calendar) AnyCalendarKind;
 pub extern fn temporal_Calendar_destroy(self: ?*Calendar) void;
 pub const struct_PartialDuration = extern struct {
-    years: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    months: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    weeks: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    days: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    hours: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    minutes: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    seconds: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    milliseconds: OptionI64 = @import("std").mem.zeroes(OptionI64),
-    microseconds: OptionF64 = @import("std").mem.zeroes(OptionF64),
-    nanoseconds: OptionF64 = @import("std").mem.zeroes(OptionF64),
+    years: OptionI64 = __helpers.zeroes(OptionI64),
+    months: OptionI64 = __helpers.zeroes(OptionI64),
+    weeks: OptionI64 = __helpers.zeroes(OptionI64),
+    days: OptionI64 = __helpers.zeroes(OptionI64),
+    hours: OptionI64 = __helpers.zeroes(OptionI64),
+    minutes: OptionI64 = __helpers.zeroes(OptionI64),
+    seconds: OptionI64 = __helpers.zeroes(OptionI64),
+    milliseconds: OptionI64 = __helpers.zeroes(OptionI64),
+    microseconds: OptionF64 = __helpers.zeroes(OptionF64),
+    nanoseconds: OptionF64 = __helpers.zeroes(OptionF64),
     pub const temporal_Duration_from_partial_duration = __root.temporal_Duration_from_partial_duration;
     pub const duration = __root.temporal_Duration_from_partial_duration;
 };
@@ -1064,7 +1071,7 @@ const union_unnamed_79 = extern union {
     ok: PartialDuration,
 };
 pub const struct_PartialDuration_option = extern struct {
-    unnamed_0: union_unnamed_79 = @import("std").mem.zeroes(union_unnamed_79),
+    unnamed_0: union_unnamed_79 = __helpers.zeroes(union_unnamed_79),
     is_ok: @"bool" = false,
 };
 pub const PartialDuration_option = struct_PartialDuration_option;
@@ -1237,7 +1244,7 @@ const union_unnamed_80 = extern union {
     ok: RelativeTo,
 };
 pub const struct_RelativeTo_option = extern struct {
-    unnamed_0: union_unnamed_80 = @import("std").mem.zeroes(union_unnamed_80),
+    unnamed_0: union_unnamed_80 = __helpers.zeroes(union_unnamed_80),
     is_ok: @"bool" = false,
 };
 pub const RelativeTo_option = struct_RelativeTo_option;
@@ -1256,7 +1263,7 @@ const union_unnamed_81 = extern union {
     ok: RoundingMode,
 };
 pub const struct_RoundingMode_option = extern struct {
-    unnamed_0: union_unnamed_81 = @import("std").mem.zeroes(union_unnamed_81),
+    unnamed_0: union_unnamed_81 = __helpers.zeroes(union_unnamed_81),
     is_ok: @"bool" = false,
 };
 pub const RoundingMode_option = struct_RoundingMode_option;
@@ -1277,22 +1284,22 @@ const union_unnamed_82 = extern union {
     ok: Unit,
 };
 pub const struct_Unit_option = extern struct {
-    unnamed_0: union_unnamed_82 = @import("std").mem.zeroes(union_unnamed_82),
+    unnamed_0: union_unnamed_82 = __helpers.zeroes(union_unnamed_82),
     is_ok: @"bool" = false,
 };
 pub const Unit_option = struct_Unit_option;
 pub const struct_RoundingOptions = extern struct {
-    largest_unit: Unit_option = @import("std").mem.zeroes(Unit_option),
-    smallest_unit: Unit_option = @import("std").mem.zeroes(Unit_option),
-    rounding_mode: RoundingMode_option = @import("std").mem.zeroes(RoundingMode_option),
-    increment: OptionU32 = @import("std").mem.zeroes(OptionU32),
+    largest_unit: Unit_option = __helpers.zeroes(Unit_option),
+    smallest_unit: Unit_option = __helpers.zeroes(Unit_option),
+    rounding_mode: RoundingMode_option = __helpers.zeroes(RoundingMode_option),
+    increment: OptionU32 = __helpers.zeroes(OptionU32),
 };
 pub const RoundingOptions = struct_RoundingOptions;
 const union_unnamed_83 = extern union {
     ok: RoundingOptions,
 };
 pub const struct_RoundingOptions_option = extern struct {
-    unnamed_0: union_unnamed_83 = @import("std").mem.zeroes(union_unnamed_83),
+    unnamed_0: union_unnamed_83 = __helpers.zeroes(union_unnamed_83),
     is_ok: @"bool" = false,
 };
 pub const RoundingOptions_option = struct_RoundingOptions_option;
@@ -1305,34 +1312,34 @@ const union_unnamed_84 = extern union {
     ok: Sign,
 };
 pub const struct_Sign_option = extern struct {
-    unnamed_0: union_unnamed_84 = @import("std").mem.zeroes(union_unnamed_84),
+    unnamed_0: union_unnamed_84 = __helpers.zeroes(union_unnamed_84),
     is_ok: @"bool" = false,
 };
 pub const Sign_option = struct_Sign_option;
 pub const struct_Precision = extern struct {
     is_minute: @"bool" = false,
-    precision: OptionU8 = @import("std").mem.zeroes(OptionU8),
+    precision: OptionU8 = __helpers.zeroes(OptionU8),
 };
 pub const Precision = struct_Precision;
 const union_unnamed_85 = extern union {
     ok: Precision,
 };
 pub const struct_Precision_option = extern struct {
-    unnamed_0: union_unnamed_85 = @import("std").mem.zeroes(union_unnamed_85),
+    unnamed_0: union_unnamed_85 = __helpers.zeroes(union_unnamed_85),
     is_ok: @"bool" = false,
 };
 pub const Precision_option = struct_Precision_option;
 pub const struct_ToStringRoundingOptions = extern struct {
-    precision: Precision = @import("std").mem.zeroes(Precision),
-    smallest_unit: Unit_option = @import("std").mem.zeroes(Unit_option),
-    rounding_mode: RoundingMode_option = @import("std").mem.zeroes(RoundingMode_option),
+    precision: Precision = __helpers.zeroes(Precision),
+    smallest_unit: Unit_option = __helpers.zeroes(Unit_option),
+    rounding_mode: RoundingMode_option = __helpers.zeroes(RoundingMode_option),
 };
 pub const ToStringRoundingOptions = struct_ToStringRoundingOptions;
 const union_unnamed_86 = extern union {
     ok: ToStringRoundingOptions,
 };
 pub const struct_ToStringRoundingOptions_option = extern struct {
-    unnamed_0: union_unnamed_86 = @import("std").mem.zeroes(union_unnamed_86),
+    unnamed_0: union_unnamed_86 = __helpers.zeroes(union_unnamed_86),
     is_ok: @"bool" = false,
 };
 pub const ToStringRoundingOptions_option = struct_ToStringRoundingOptions_option;
@@ -1394,7 +1401,7 @@ const union_unnamed_87 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_create_result = extern struct {
-    unnamed_0: union_unnamed_87 = @import("std").mem.zeroes(union_unnamed_87),
+    unnamed_0: union_unnamed_87 = __helpers.zeroes(union_unnamed_87),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_create_result = struct_temporal_Duration_create_result;
@@ -1404,7 +1411,7 @@ const union_unnamed_88 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_try_new_result = extern struct {
-    unnamed_0: union_unnamed_88 = @import("std").mem.zeroes(union_unnamed_88),
+    unnamed_0: union_unnamed_88 = __helpers.zeroes(union_unnamed_88),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_try_new_result = struct_temporal_Duration_try_new_result;
@@ -1414,7 +1421,7 @@ const union_unnamed_89 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_from_partial_duration_result = extern struct {
-    unnamed_0: union_unnamed_89 = @import("std").mem.zeroes(union_unnamed_89),
+    unnamed_0: union_unnamed_89 = __helpers.zeroes(union_unnamed_89),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_from_partial_duration_result = struct_temporal_Duration_from_partial_duration_result;
@@ -1424,7 +1431,7 @@ const union_unnamed_90 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_90 = @import("std").mem.zeroes(union_unnamed_90),
+    unnamed_0: union_unnamed_90 = __helpers.zeroes(union_unnamed_90),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_from_utf8_result = struct_temporal_Duration_from_utf8_result;
@@ -1434,7 +1441,7 @@ const union_unnamed_91 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_91 = @import("std").mem.zeroes(union_unnamed_91),
+    unnamed_0: union_unnamed_91 = __helpers.zeroes(union_unnamed_91),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_from_utf16_result = struct_temporal_Duration_from_utf16_result;
@@ -1459,7 +1466,7 @@ const union_unnamed_92 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_add_result = extern struct {
-    unnamed_0: union_unnamed_92 = @import("std").mem.zeroes(union_unnamed_92),
+    unnamed_0: union_unnamed_92 = __helpers.zeroes(union_unnamed_92),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_add_result = struct_temporal_Duration_add_result;
@@ -1469,7 +1476,7 @@ const union_unnamed_93 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_subtract_result = extern struct {
-    unnamed_0: union_unnamed_93 = @import("std").mem.zeroes(union_unnamed_93),
+    unnamed_0: union_unnamed_93 = __helpers.zeroes(union_unnamed_93),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_subtract_result = struct_temporal_Duration_subtract_result;
@@ -1478,7 +1485,7 @@ const union_unnamed_94 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_to_string_result = extern struct {
-    unnamed_0: union_unnamed_94 = @import("std").mem.zeroes(union_unnamed_94),
+    unnamed_0: union_unnamed_94 = __helpers.zeroes(union_unnamed_94),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_to_string_result = struct_temporal_Duration_to_string_result;
@@ -1488,7 +1495,7 @@ const union_unnamed_95 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_round_result = extern struct {
-    unnamed_0: union_unnamed_95 = @import("std").mem.zeroes(union_unnamed_95),
+    unnamed_0: union_unnamed_95 = __helpers.zeroes(union_unnamed_95),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_round_result = struct_temporal_Duration_round_result;
@@ -1498,7 +1505,7 @@ const union_unnamed_96 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_round_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_96 = @import("std").mem.zeroes(union_unnamed_96),
+    unnamed_0: union_unnamed_96 = __helpers.zeroes(union_unnamed_96),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_round_with_provider_result = struct_temporal_Duration_round_with_provider_result;
@@ -1508,7 +1515,7 @@ const union_unnamed_97 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_compare_result = extern struct {
-    unnamed_0: union_unnamed_97 = @import("std").mem.zeroes(union_unnamed_97),
+    unnamed_0: union_unnamed_97 = __helpers.zeroes(union_unnamed_97),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_compare_result = struct_temporal_Duration_compare_result;
@@ -1518,7 +1525,7 @@ const union_unnamed_98 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_compare_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_98 = @import("std").mem.zeroes(union_unnamed_98),
+    unnamed_0: union_unnamed_98 = __helpers.zeroes(union_unnamed_98),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_compare_with_provider_result = struct_temporal_Duration_compare_with_provider_result;
@@ -1528,7 +1535,7 @@ const union_unnamed_99 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_total_result = extern struct {
-    unnamed_0: union_unnamed_99 = @import("std").mem.zeroes(union_unnamed_99),
+    unnamed_0: union_unnamed_99 = __helpers.zeroes(union_unnamed_99),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_total_result = struct_temporal_Duration_total_result;
@@ -1538,7 +1545,7 @@ const union_unnamed_100 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Duration_total_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_100 = @import("std").mem.zeroes(union_unnamed_100),
+    unnamed_0: union_unnamed_100 = __helpers.zeroes(union_unnamed_100),
     is_ok: @"bool" = false,
 };
 pub const temporal_Duration_total_with_provider_result = struct_temporal_Duration_total_with_provider_result;
@@ -1570,23 +1577,23 @@ const union_unnamed_101 = extern union {
     ok: I128Nanoseconds,
 };
 pub const struct_I128Nanoseconds_option = extern struct {
-    unnamed_0: union_unnamed_101 = @import("std").mem.zeroes(union_unnamed_101),
+    unnamed_0: union_unnamed_101 = __helpers.zeroes(union_unnamed_101),
     is_ok: @"bool" = false,
 };
 pub const I128Nanoseconds_option = struct_I128Nanoseconds_option;
 pub extern fn temporal_I128Nanoseconds_is_valid(self: I128Nanoseconds) @"bool";
 pub const struct_DifferenceSettings = extern struct {
-    largest_unit: Unit_option = @import("std").mem.zeroes(Unit_option),
-    smallest_unit: Unit_option = @import("std").mem.zeroes(Unit_option),
-    rounding_mode: RoundingMode_option = @import("std").mem.zeroes(RoundingMode_option),
-    increment: OptionU32 = @import("std").mem.zeroes(OptionU32),
+    largest_unit: Unit_option = __helpers.zeroes(Unit_option),
+    smallest_unit: Unit_option = __helpers.zeroes(Unit_option),
+    rounding_mode: RoundingMode_option = __helpers.zeroes(RoundingMode_option),
+    increment: OptionU32 = __helpers.zeroes(OptionU32),
 };
 pub const DifferenceSettings = struct_DifferenceSettings;
 const union_unnamed_102 = extern union {
     ok: DifferenceSettings,
 };
 pub const struct_DifferenceSettings_option = extern struct {
-    unnamed_0: union_unnamed_102 = @import("std").mem.zeroes(union_unnamed_102),
+    unnamed_0: union_unnamed_102 = __helpers.zeroes(union_unnamed_102),
     is_ok: @"bool" = false,
 };
 pub const DifferenceSettings_option = struct_DifferenceSettings_option;
@@ -1607,7 +1614,7 @@ const union_unnamed_103 = extern union {
     ok: TimeZone,
 };
 pub const struct_TimeZone_option = extern struct {
-    unnamed_0: union_unnamed_103 = @import("std").mem.zeroes(union_unnamed_103),
+    unnamed_0: union_unnamed_103 = __helpers.zeroes(union_unnamed_103),
     is_ok: @"bool" = false,
 };
 pub const TimeZone_option = struct_TimeZone_option;
@@ -1648,7 +1655,7 @@ const union_unnamed_104 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_try_new_result = extern struct {
-    unnamed_0: union_unnamed_104 = @import("std").mem.zeroes(union_unnamed_104),
+    unnamed_0: union_unnamed_104 = __helpers.zeroes(union_unnamed_104),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_try_new_result = struct_temporal_Instant_try_new_result;
@@ -1658,7 +1665,7 @@ const union_unnamed_105 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_from_epoch_milliseconds_result = extern struct {
-    unnamed_0: union_unnamed_105 = @import("std").mem.zeroes(union_unnamed_105),
+    unnamed_0: union_unnamed_105 = __helpers.zeroes(union_unnamed_105),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_from_epoch_milliseconds_result = struct_temporal_Instant_from_epoch_milliseconds_result;
@@ -1668,7 +1675,7 @@ const union_unnamed_106 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_106 = @import("std").mem.zeroes(union_unnamed_106),
+    unnamed_0: union_unnamed_106 = __helpers.zeroes(union_unnamed_106),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_from_utf8_result = struct_temporal_Instant_from_utf8_result;
@@ -1678,7 +1685,7 @@ const union_unnamed_107 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_107 = @import("std").mem.zeroes(union_unnamed_107),
+    unnamed_0: union_unnamed_107 = __helpers.zeroes(union_unnamed_107),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_from_utf16_result = struct_temporal_Instant_from_utf16_result;
@@ -1688,7 +1695,7 @@ const union_unnamed_108 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_add_result = extern struct {
-    unnamed_0: union_unnamed_108 = @import("std").mem.zeroes(union_unnamed_108),
+    unnamed_0: union_unnamed_108 = __helpers.zeroes(union_unnamed_108),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_add_result = struct_temporal_Instant_add_result;
@@ -1698,7 +1705,7 @@ const union_unnamed_109 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_subtract_result = extern struct {
-    unnamed_0: union_unnamed_109 = @import("std").mem.zeroes(union_unnamed_109),
+    unnamed_0: union_unnamed_109 = __helpers.zeroes(union_unnamed_109),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_subtract_result = struct_temporal_Instant_subtract_result;
@@ -1708,7 +1715,7 @@ const union_unnamed_110 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_since_result = extern struct {
-    unnamed_0: union_unnamed_110 = @import("std").mem.zeroes(union_unnamed_110),
+    unnamed_0: union_unnamed_110 = __helpers.zeroes(union_unnamed_110),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_since_result = struct_temporal_Instant_since_result;
@@ -1718,7 +1725,7 @@ const union_unnamed_111 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_until_result = extern struct {
-    unnamed_0: union_unnamed_111 = @import("std").mem.zeroes(union_unnamed_111),
+    unnamed_0: union_unnamed_111 = __helpers.zeroes(union_unnamed_111),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_until_result = struct_temporal_Instant_until_result;
@@ -1728,7 +1735,7 @@ const union_unnamed_112 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_round_result = extern struct {
-    unnamed_0: union_unnamed_112 = @import("std").mem.zeroes(union_unnamed_112),
+    unnamed_0: union_unnamed_112 = __helpers.zeroes(union_unnamed_112),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_round_result = struct_temporal_Instant_round_result;
@@ -1741,7 +1748,7 @@ const union_unnamed_113 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_to_ixdtf_string_with_compiled_data_result = extern struct {
-    unnamed_0: union_unnamed_113 = @import("std").mem.zeroes(union_unnamed_113),
+    unnamed_0: union_unnamed_113 = __helpers.zeroes(union_unnamed_113),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_to_ixdtf_string_with_compiled_data_result = struct_temporal_Instant_to_ixdtf_string_with_compiled_data_result;
@@ -1750,7 +1757,7 @@ const union_unnamed_114 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_to_ixdtf_string_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_114 = @import("std").mem.zeroes(union_unnamed_114),
+    unnamed_0: union_unnamed_114 = __helpers.zeroes(union_unnamed_114),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_to_ixdtf_string_with_provider_result = struct_temporal_Instant_to_ixdtf_string_with_provider_result;
@@ -1760,7 +1767,7 @@ const union_unnamed_115 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_to_zoned_date_time_iso_result = extern struct {
-    unnamed_0: union_unnamed_115 = @import("std").mem.zeroes(union_unnamed_115),
+    unnamed_0: union_unnamed_115 = __helpers.zeroes(union_unnamed_115),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_to_zoned_date_time_iso_result = struct_temporal_Instant_to_zoned_date_time_iso_result;
@@ -1770,7 +1777,7 @@ const union_unnamed_116 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_Instant_to_zoned_date_time_iso_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_116 = @import("std").mem.zeroes(union_unnamed_116),
+    unnamed_0: union_unnamed_116 = __helpers.zeroes(union_unnamed_116),
     is_ok: @"bool" = false,
 };
 pub const temporal_Instant_to_zoned_date_time_iso_with_provider_result = struct_temporal_Instant_to_zoned_date_time_iso_with_provider_result;
@@ -1786,7 +1793,7 @@ const union_unnamed_117 = extern union {
     ok: OwnedRelativeTo,
 };
 pub const struct_OwnedRelativeTo_option = extern struct {
-    unnamed_0: union_unnamed_117 = @import("std").mem.zeroes(union_unnamed_117),
+    unnamed_0: union_unnamed_117 = __helpers.zeroes(union_unnamed_117),
     is_ok: @"bool" = false,
 };
 pub const OwnedRelativeTo_option = struct_OwnedRelativeTo_option;
@@ -1795,7 +1802,7 @@ const union_unnamed_118 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_OwnedRelativeTo_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_118 = @import("std").mem.zeroes(union_unnamed_118),
+    unnamed_0: union_unnamed_118 = __helpers.zeroes(union_unnamed_118),
     is_ok: @"bool" = false,
 };
 pub const temporal_OwnedRelativeTo_from_utf8_result = struct_temporal_OwnedRelativeTo_from_utf8_result;
@@ -1805,7 +1812,7 @@ const union_unnamed_119 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_OwnedRelativeTo_from_utf8_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_119 = @import("std").mem.zeroes(union_unnamed_119),
+    unnamed_0: union_unnamed_119 = __helpers.zeroes(union_unnamed_119),
     is_ok: @"bool" = false,
 };
 pub const temporal_OwnedRelativeTo_from_utf8_with_provider_result = struct_temporal_OwnedRelativeTo_from_utf8_with_provider_result;
@@ -1815,7 +1822,7 @@ const union_unnamed_120 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_OwnedRelativeTo_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_120 = @import("std").mem.zeroes(union_unnamed_120),
+    unnamed_0: union_unnamed_120 = __helpers.zeroes(union_unnamed_120),
     is_ok: @"bool" = false,
 };
 pub const temporal_OwnedRelativeTo_from_utf16_result = struct_temporal_OwnedRelativeTo_from_utf16_result;
@@ -1825,7 +1832,7 @@ const union_unnamed_121 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_OwnedRelativeTo_from_utf16_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_121 = @import("std").mem.zeroes(union_unnamed_121),
+    unnamed_0: union_unnamed_121 = __helpers.zeroes(union_unnamed_121),
     is_ok: @"bool" = false,
 };
 pub const temporal_OwnedRelativeTo_from_utf16_with_provider_result = struct_temporal_OwnedRelativeTo_from_utf16_with_provider_result;
@@ -1845,7 +1852,7 @@ const union_unnamed_122 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDate_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_122 = @import("std").mem.zeroes(union_unnamed_122),
+    unnamed_0: union_unnamed_122 = __helpers.zeroes(union_unnamed_122),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDate_from_utf8_result = struct_temporal_ParsedDate_from_utf8_result;
@@ -1855,7 +1862,7 @@ const union_unnamed_123 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDate_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_123 = @import("std").mem.zeroes(union_unnamed_123),
+    unnamed_0: union_unnamed_123 = __helpers.zeroes(union_unnamed_123),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDate_from_utf16_result = struct_temporal_ParsedDate_from_utf16_result;
@@ -1865,7 +1872,7 @@ const union_unnamed_124 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDate_year_month_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_124 = @import("std").mem.zeroes(union_unnamed_124),
+    unnamed_0: union_unnamed_124 = __helpers.zeroes(union_unnamed_124),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDate_year_month_from_utf8_result = struct_temporal_ParsedDate_year_month_from_utf8_result;
@@ -1875,7 +1882,7 @@ const union_unnamed_125 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDate_year_month_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_125 = @import("std").mem.zeroes(union_unnamed_125),
+    unnamed_0: union_unnamed_125 = __helpers.zeroes(union_unnamed_125),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDate_year_month_from_utf16_result = struct_temporal_ParsedDate_year_month_from_utf16_result;
@@ -1885,7 +1892,7 @@ const union_unnamed_126 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDate_month_day_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_126 = @import("std").mem.zeroes(union_unnamed_126),
+    unnamed_0: union_unnamed_126 = __helpers.zeroes(union_unnamed_126),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDate_month_day_from_utf8_result = struct_temporal_ParsedDate_month_day_from_utf8_result;
@@ -1895,7 +1902,7 @@ const union_unnamed_127 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDate_month_day_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_127 = @import("std").mem.zeroes(union_unnamed_127),
+    unnamed_0: union_unnamed_127 = __helpers.zeroes(union_unnamed_127),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDate_month_day_from_utf16_result = struct_temporal_ParsedDate_month_day_from_utf16_result;
@@ -1913,7 +1920,7 @@ const union_unnamed_128 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDateTime_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_128 = @import("std").mem.zeroes(union_unnamed_128),
+    unnamed_0: union_unnamed_128 = __helpers.zeroes(union_unnamed_128),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDateTime_from_utf8_result = struct_temporal_ParsedDateTime_from_utf8_result;
@@ -1923,7 +1930,7 @@ const union_unnamed_129 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedDateTime_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_129 = @import("std").mem.zeroes(union_unnamed_129),
+    unnamed_0: union_unnamed_129 = __helpers.zeroes(union_unnamed_129),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedDateTime_from_utf16_result = struct_temporal_ParsedDateTime_from_utf16_result;
@@ -1943,7 +1950,7 @@ const union_unnamed_130 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedZonedDateTime_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_130 = @import("std").mem.zeroes(union_unnamed_130),
+    unnamed_0: union_unnamed_130 = __helpers.zeroes(union_unnamed_130),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedZonedDateTime_from_utf8_result = struct_temporal_ParsedZonedDateTime_from_utf8_result;
@@ -1953,7 +1960,7 @@ const union_unnamed_131 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedZonedDateTime_from_utf8_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_131 = @import("std").mem.zeroes(union_unnamed_131),
+    unnamed_0: union_unnamed_131 = __helpers.zeroes(union_unnamed_131),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedZonedDateTime_from_utf8_with_provider_result = struct_temporal_ParsedZonedDateTime_from_utf8_with_provider_result;
@@ -1963,7 +1970,7 @@ const union_unnamed_132 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedZonedDateTime_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_132 = @import("std").mem.zeroes(union_unnamed_132),
+    unnamed_0: union_unnamed_132 = __helpers.zeroes(union_unnamed_132),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedZonedDateTime_from_utf16_result = struct_temporal_ParsedZonedDateTime_from_utf16_result;
@@ -1973,7 +1980,7 @@ const union_unnamed_133 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ParsedZonedDateTime_from_utf16_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_133 = @import("std").mem.zeroes(union_unnamed_133),
+    unnamed_0: union_unnamed_133 = __helpers.zeroes(union_unnamed_133),
     is_ok: @"bool" = false,
 };
 pub const temporal_ParsedZonedDateTime_from_utf16_with_provider_result = struct_temporal_ParsedZonedDateTime_from_utf16_with_provider_result;
@@ -1987,7 +1994,7 @@ const union_unnamed_134 = extern union {
     ok: ArithmeticOverflow,
 };
 pub const struct_ArithmeticOverflow_option = extern struct {
-    unnamed_0: union_unnamed_134 = @import("std").mem.zeroes(union_unnamed_134),
+    unnamed_0: union_unnamed_134 = __helpers.zeroes(union_unnamed_134),
     is_ok: @"bool" = false,
 };
 pub const ArithmeticOverflow_option = struct_ArithmeticOverflow_option;
@@ -2001,18 +2008,18 @@ const union_unnamed_135 = extern union {
     ok: DisplayCalendar,
 };
 pub const struct_DisplayCalendar_option = extern struct {
-    unnamed_0: union_unnamed_135 = @import("std").mem.zeroes(union_unnamed_135),
+    unnamed_0: union_unnamed_135 = __helpers.zeroes(union_unnamed_135),
     is_ok: @"bool" = false,
 };
 pub const DisplayCalendar_option = struct_DisplayCalendar_option;
 pub const struct_PartialDate = extern struct {
-    year: OptionI32 = @import("std").mem.zeroes(OptionI32),
-    month: OptionU8 = @import("std").mem.zeroes(OptionU8),
-    month_code: DiplomatStringView = @import("std").mem.zeroes(DiplomatStringView),
-    day: OptionU8 = @import("std").mem.zeroes(OptionU8),
-    era: DiplomatStringView = @import("std").mem.zeroes(DiplomatStringView),
-    era_year: OptionI32 = @import("std").mem.zeroes(OptionI32),
-    calendar: AnyCalendarKind = @import("std").mem.zeroes(AnyCalendarKind),
+    year: OptionI32 = __helpers.zeroes(OptionI32),
+    month: OptionU8 = __helpers.zeroes(OptionU8),
+    month_code: DiplomatStringView = __helpers.zeroes(DiplomatStringView),
+    day: OptionU8 = __helpers.zeroes(OptionU8),
+    era: DiplomatStringView = __helpers.zeroes(DiplomatStringView),
+    era_year: OptionI32 = __helpers.zeroes(OptionI32),
+    calendar: AnyCalendarKind = __helpers.zeroes(AnyCalendarKind),
     pub const temporal_PlainDate_from_partial = __root.temporal_PlainDate_from_partial;
     pub const temporal_PlainMonthDay_from_partial = __root.temporal_PlainMonthDay_from_partial;
     pub const temporal_PlainYearMonth_from_partial = __root.temporal_PlainYearMonth_from_partial;
@@ -2023,7 +2030,7 @@ const union_unnamed_136 = extern union {
     ok: PartialDate,
 };
 pub const struct_PartialDate_option = extern struct {
-    unnamed_0: union_unnamed_136 = @import("std").mem.zeroes(union_unnamed_136),
+    unnamed_0: union_unnamed_136 = __helpers.zeroes(union_unnamed_136),
     is_ok: @"bool" = false,
 };
 pub const PartialDate_option = struct_PartialDate_option;
@@ -2221,7 +2228,7 @@ const union_unnamed_137 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_try_new_constrain_result = extern struct {
-    unnamed_0: union_unnamed_137 = @import("std").mem.zeroes(union_unnamed_137),
+    unnamed_0: union_unnamed_137 = __helpers.zeroes(union_unnamed_137),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_try_new_constrain_result = struct_temporal_PlainDate_try_new_constrain_result;
@@ -2231,7 +2238,7 @@ const union_unnamed_138 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_try_new_result = extern struct {
-    unnamed_0: union_unnamed_138 = @import("std").mem.zeroes(union_unnamed_138),
+    unnamed_0: union_unnamed_138 = __helpers.zeroes(union_unnamed_138),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_try_new_result = struct_temporal_PlainDate_try_new_result;
@@ -2241,7 +2248,7 @@ const union_unnamed_139 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_try_new_with_overflow_result = extern struct {
-    unnamed_0: union_unnamed_139 = @import("std").mem.zeroes(union_unnamed_139),
+    unnamed_0: union_unnamed_139 = __helpers.zeroes(union_unnamed_139),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_try_new_with_overflow_result = struct_temporal_PlainDate_try_new_with_overflow_result;
@@ -2251,7 +2258,7 @@ const union_unnamed_140 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_partial_result = extern struct {
-    unnamed_0: union_unnamed_140 = @import("std").mem.zeroes(union_unnamed_140),
+    unnamed_0: union_unnamed_140 = __helpers.zeroes(union_unnamed_140),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_partial_result = struct_temporal_PlainDate_from_partial_result;
@@ -2261,7 +2268,7 @@ const union_unnamed_141 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_parsed_result = extern struct {
-    unnamed_0: union_unnamed_141 = @import("std").mem.zeroes(union_unnamed_141),
+    unnamed_0: union_unnamed_141 = __helpers.zeroes(union_unnamed_141),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_parsed_result = struct_temporal_PlainDate_from_parsed_result;
@@ -2271,7 +2278,7 @@ const union_unnamed_142 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_epoch_milliseconds_result = extern struct {
-    unnamed_0: union_unnamed_142 = @import("std").mem.zeroes(union_unnamed_142),
+    unnamed_0: union_unnamed_142 = __helpers.zeroes(union_unnamed_142),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_epoch_milliseconds_result = struct_temporal_PlainDate_from_epoch_milliseconds_result;
@@ -2281,7 +2288,7 @@ const union_unnamed_143 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_epoch_milliseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_143 = @import("std").mem.zeroes(union_unnamed_143),
+    unnamed_0: union_unnamed_143 = __helpers.zeroes(union_unnamed_143),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_epoch_milliseconds_with_provider_result = struct_temporal_PlainDate_from_epoch_milliseconds_with_provider_result;
@@ -2291,7 +2298,7 @@ const union_unnamed_144 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_epoch_nanoseconds_result = extern struct {
-    unnamed_0: union_unnamed_144 = @import("std").mem.zeroes(union_unnamed_144),
+    unnamed_0: union_unnamed_144 = __helpers.zeroes(union_unnamed_144),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_epoch_nanoseconds_result = struct_temporal_PlainDate_from_epoch_nanoseconds_result;
@@ -2301,7 +2308,7 @@ const union_unnamed_145 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_epoch_nanoseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_145 = @import("std").mem.zeroes(union_unnamed_145),
+    unnamed_0: union_unnamed_145 = __helpers.zeroes(union_unnamed_145),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_epoch_nanoseconds_with_provider_result = struct_temporal_PlainDate_from_epoch_nanoseconds_with_provider_result;
@@ -2311,7 +2318,7 @@ const union_unnamed_146 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_with_result = extern struct {
-    unnamed_0: union_unnamed_146 = @import("std").mem.zeroes(union_unnamed_146),
+    unnamed_0: union_unnamed_146 = __helpers.zeroes(union_unnamed_146),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_with_result = struct_temporal_PlainDate_with_result;
@@ -2322,7 +2329,7 @@ const union_unnamed_147 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_147 = @import("std").mem.zeroes(union_unnamed_147),
+    unnamed_0: union_unnamed_147 = __helpers.zeroes(union_unnamed_147),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_utf8_result = struct_temporal_PlainDate_from_utf8_result;
@@ -2332,7 +2339,7 @@ const union_unnamed_148 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_148 = @import("std").mem.zeroes(union_unnamed_148),
+    unnamed_0: union_unnamed_148 = __helpers.zeroes(union_unnamed_148),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_from_utf16_result = struct_temporal_PlainDate_from_utf16_result;
@@ -2344,7 +2351,7 @@ const union_unnamed_149 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_add_result = extern struct {
-    unnamed_0: union_unnamed_149 = @import("std").mem.zeroes(union_unnamed_149),
+    unnamed_0: union_unnamed_149 = __helpers.zeroes(union_unnamed_149),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_add_result = struct_temporal_PlainDate_add_result;
@@ -2354,7 +2361,7 @@ const union_unnamed_150 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_subtract_result = extern struct {
-    unnamed_0: union_unnamed_150 = @import("std").mem.zeroes(union_unnamed_150),
+    unnamed_0: union_unnamed_150 = __helpers.zeroes(union_unnamed_150),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_subtract_result = struct_temporal_PlainDate_subtract_result;
@@ -2364,7 +2371,7 @@ const union_unnamed_151 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_until_result = extern struct {
-    unnamed_0: union_unnamed_151 = @import("std").mem.zeroes(union_unnamed_151),
+    unnamed_0: union_unnamed_151 = __helpers.zeroes(union_unnamed_151),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_until_result = struct_temporal_PlainDate_until_result;
@@ -2374,7 +2381,7 @@ const union_unnamed_152 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_since_result = extern struct {
-    unnamed_0: union_unnamed_152 = @import("std").mem.zeroes(union_unnamed_152),
+    unnamed_0: union_unnamed_152 = __helpers.zeroes(union_unnamed_152),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_since_result = struct_temporal_PlainDate_since_result;
@@ -2391,7 +2398,7 @@ const union_unnamed_153 = extern union {
     ok: u8,
 };
 pub const struct_temporal_PlainDate_week_of_year_result = extern struct {
-    unnamed_0: union_unnamed_153 = @import("std").mem.zeroes(union_unnamed_153),
+    unnamed_0: union_unnamed_153 = __helpers.zeroes(union_unnamed_153),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_week_of_year_result = struct_temporal_PlainDate_week_of_year_result;
@@ -2400,7 +2407,7 @@ const union_unnamed_154 = extern union {
     ok: i32,
 };
 pub const struct_temporal_PlainDate_year_of_week_result = extern struct {
-    unnamed_0: union_unnamed_154 = @import("std").mem.zeroes(union_unnamed_154),
+    unnamed_0: union_unnamed_154 = __helpers.zeroes(union_unnamed_154),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_year_of_week_result = struct_temporal_PlainDate_year_of_week_result;
@@ -2415,7 +2422,7 @@ const union_unnamed_155 = extern union {
     ok: i32,
 };
 pub const struct_temporal_PlainDate_era_year_result = extern struct {
-    unnamed_0: union_unnamed_155 = @import("std").mem.zeroes(union_unnamed_155),
+    unnamed_0: union_unnamed_155 = __helpers.zeroes(union_unnamed_155),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_era_year_result = struct_temporal_PlainDate_era_year_result;
@@ -2425,7 +2432,7 @@ const union_unnamed_156 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_to_plain_date_time_result = extern struct {
-    unnamed_0: union_unnamed_156 = @import("std").mem.zeroes(union_unnamed_156),
+    unnamed_0: union_unnamed_156 = __helpers.zeroes(union_unnamed_156),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_to_plain_date_time_result = struct_temporal_PlainDate_to_plain_date_time_result;
@@ -2435,7 +2442,7 @@ const union_unnamed_157 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_to_plain_month_day_result = extern struct {
-    unnamed_0: union_unnamed_157 = @import("std").mem.zeroes(union_unnamed_157),
+    unnamed_0: union_unnamed_157 = __helpers.zeroes(union_unnamed_157),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_to_plain_month_day_result = struct_temporal_PlainDate_to_plain_month_day_result;
@@ -2445,7 +2452,7 @@ const union_unnamed_158 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_to_plain_year_month_result = extern struct {
-    unnamed_0: union_unnamed_158 = @import("std").mem.zeroes(union_unnamed_158),
+    unnamed_0: union_unnamed_158 = __helpers.zeroes(union_unnamed_158),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_to_plain_year_month_result = struct_temporal_PlainDate_to_plain_year_month_result;
@@ -2455,7 +2462,7 @@ const union_unnamed_159 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_to_zoned_date_time_result = extern struct {
-    unnamed_0: union_unnamed_159 = @import("std").mem.zeroes(union_unnamed_159),
+    unnamed_0: union_unnamed_159 = __helpers.zeroes(union_unnamed_159),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_to_zoned_date_time_result = struct_temporal_PlainDate_to_zoned_date_time_result;
@@ -2465,7 +2472,7 @@ const union_unnamed_160 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_to_zoned_date_time_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_160 = @import("std").mem.zeroes(union_unnamed_160),
+    unnamed_0: union_unnamed_160 = __helpers.zeroes(union_unnamed_160),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_to_zoned_date_time_with_provider_result = struct_temporal_PlainDate_to_zoned_date_time_with_provider_result;
@@ -2475,7 +2482,7 @@ const union_unnamed_161 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDate_epoch_ms_for_utc_result = extern struct {
-    unnamed_0: union_unnamed_161 = @import("std").mem.zeroes(union_unnamed_161),
+    unnamed_0: union_unnamed_161 = __helpers.zeroes(union_unnamed_161),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDate_epoch_ms_for_utc_result = struct_temporal_PlainDate_epoch_ms_for_utc_result;
@@ -2493,17 +2500,17 @@ const union_unnamed_162 = extern union {
     ok: Disambiguation,
 };
 pub const struct_Disambiguation_option = extern struct {
-    unnamed_0: union_unnamed_162 = @import("std").mem.zeroes(union_unnamed_162),
+    unnamed_0: union_unnamed_162 = __helpers.zeroes(union_unnamed_162),
     is_ok: @"bool" = false,
 };
 pub const Disambiguation_option = struct_Disambiguation_option;
 pub const struct_PartialTime = extern struct {
-    hour: OptionU8 = @import("std").mem.zeroes(OptionU8),
-    minute: OptionU8 = @import("std").mem.zeroes(OptionU8),
-    second: OptionU8 = @import("std").mem.zeroes(OptionU8),
-    millisecond: OptionU16 = @import("std").mem.zeroes(OptionU16),
-    microsecond: OptionU16 = @import("std").mem.zeroes(OptionU16),
-    nanosecond: OptionU16 = @import("std").mem.zeroes(OptionU16),
+    hour: OptionU8 = __helpers.zeroes(OptionU8),
+    minute: OptionU8 = __helpers.zeroes(OptionU8),
+    second: OptionU8 = __helpers.zeroes(OptionU8),
+    millisecond: OptionU16 = __helpers.zeroes(OptionU16),
+    microsecond: OptionU16 = __helpers.zeroes(OptionU16),
+    nanosecond: OptionU16 = __helpers.zeroes(OptionU16),
     pub const temporal_PlainTime_from_partial = __root.temporal_PlainTime_from_partial;
     pub const partial = __root.temporal_PlainTime_from_partial;
 };
@@ -2512,13 +2519,13 @@ const union_unnamed_163 = extern union {
     ok: PartialTime,
 };
 pub const struct_PartialTime_option = extern struct {
-    unnamed_0: union_unnamed_163 = @import("std").mem.zeroes(union_unnamed_163),
+    unnamed_0: union_unnamed_163 = __helpers.zeroes(union_unnamed_163),
     is_ok: @"bool" = false,
 };
 pub const PartialTime_option = struct_PartialTime_option;
 pub const struct_PartialDateTime = extern struct {
-    date: PartialDate = @import("std").mem.zeroes(PartialDate),
-    time: PartialTime = @import("std").mem.zeroes(PartialTime),
+    date: PartialDate = __helpers.zeroes(PartialDate),
+    time: PartialTime = __helpers.zeroes(PartialTime),
     pub const temporal_PlainDateTime_from_partial = __root.temporal_PlainDateTime_from_partial;
     pub const partial = __root.temporal_PlainDateTime_from_partial;
 };
@@ -2527,7 +2534,7 @@ const union_unnamed_164 = extern union {
     ok: PartialDateTime,
 };
 pub const struct_PartialDateTime_option = extern struct {
-    unnamed_0: union_unnamed_164 = @import("std").mem.zeroes(union_unnamed_164),
+    unnamed_0: union_unnamed_164 = __helpers.zeroes(union_unnamed_164),
     is_ok: @"bool" = false,
 };
 pub const PartialDateTime_option = struct_PartialDateTime_option;
@@ -2536,7 +2543,7 @@ const union_unnamed_165 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_try_new_constrain_result = extern struct {
-    unnamed_0: union_unnamed_165 = @import("std").mem.zeroes(union_unnamed_165),
+    unnamed_0: union_unnamed_165 = __helpers.zeroes(union_unnamed_165),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_try_new_constrain_result = struct_temporal_PlainDateTime_try_new_constrain_result;
@@ -2546,7 +2553,7 @@ const union_unnamed_166 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_try_new_result = extern struct {
-    unnamed_0: union_unnamed_166 = @import("std").mem.zeroes(union_unnamed_166),
+    unnamed_0: union_unnamed_166 = __helpers.zeroes(union_unnamed_166),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_try_new_result = struct_temporal_PlainDateTime_try_new_result;
@@ -2556,7 +2563,7 @@ const union_unnamed_167 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_partial_result = extern struct {
-    unnamed_0: union_unnamed_167 = @import("std").mem.zeroes(union_unnamed_167),
+    unnamed_0: union_unnamed_167 = __helpers.zeroes(union_unnamed_167),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_partial_result = struct_temporal_PlainDateTime_from_partial_result;
@@ -2566,7 +2573,7 @@ const union_unnamed_168 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_parsed_result = extern struct {
-    unnamed_0: union_unnamed_168 = @import("std").mem.zeroes(union_unnamed_168),
+    unnamed_0: union_unnamed_168 = __helpers.zeroes(union_unnamed_168),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_parsed_result = struct_temporal_PlainDateTime_from_parsed_result;
@@ -2576,7 +2583,7 @@ const union_unnamed_169 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_epoch_milliseconds_result = extern struct {
-    unnamed_0: union_unnamed_169 = @import("std").mem.zeroes(union_unnamed_169),
+    unnamed_0: union_unnamed_169 = __helpers.zeroes(union_unnamed_169),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_epoch_milliseconds_result = struct_temporal_PlainDateTime_from_epoch_milliseconds_result;
@@ -2586,7 +2593,7 @@ const union_unnamed_170 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_epoch_milliseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_170 = @import("std").mem.zeroes(union_unnamed_170),
+    unnamed_0: union_unnamed_170 = __helpers.zeroes(union_unnamed_170),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_epoch_milliseconds_with_provider_result = struct_temporal_PlainDateTime_from_epoch_milliseconds_with_provider_result;
@@ -2596,7 +2603,7 @@ const union_unnamed_171 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_epoch_nanoseconds_result = extern struct {
-    unnamed_0: union_unnamed_171 = @import("std").mem.zeroes(union_unnamed_171),
+    unnamed_0: union_unnamed_171 = __helpers.zeroes(union_unnamed_171),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_epoch_nanoseconds_result = struct_temporal_PlainDateTime_from_epoch_nanoseconds_result;
@@ -2606,7 +2613,7 @@ const union_unnamed_172 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_epoch_nanoseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_172 = @import("std").mem.zeroes(union_unnamed_172),
+    unnamed_0: union_unnamed_172 = __helpers.zeroes(union_unnamed_172),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_epoch_nanoseconds_with_provider_result = struct_temporal_PlainDateTime_from_epoch_nanoseconds_with_provider_result;
@@ -2616,7 +2623,7 @@ const union_unnamed_173 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_with_result = extern struct {
-    unnamed_0: union_unnamed_173 = @import("std").mem.zeroes(union_unnamed_173),
+    unnamed_0: union_unnamed_173 = __helpers.zeroes(union_unnamed_173),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_with_result = struct_temporal_PlainDateTime_with_result;
@@ -2626,7 +2633,7 @@ const union_unnamed_174 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_with_time_result = extern struct {
-    unnamed_0: union_unnamed_174 = @import("std").mem.zeroes(union_unnamed_174),
+    unnamed_0: union_unnamed_174 = __helpers.zeroes(union_unnamed_174),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_with_time_result = struct_temporal_PlainDateTime_with_time_result;
@@ -2637,7 +2644,7 @@ const union_unnamed_175 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_175 = @import("std").mem.zeroes(union_unnamed_175),
+    unnamed_0: union_unnamed_175 = __helpers.zeroes(union_unnamed_175),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_utf8_result = struct_temporal_PlainDateTime_from_utf8_result;
@@ -2647,7 +2654,7 @@ const union_unnamed_176 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_176 = @import("std").mem.zeroes(union_unnamed_176),
+    unnamed_0: union_unnamed_176 = __helpers.zeroes(union_unnamed_176),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_from_utf16_result = struct_temporal_PlainDateTime_from_utf16_result;
@@ -2669,7 +2676,7 @@ const union_unnamed_177 = extern union {
     ok: u8,
 };
 pub const struct_temporal_PlainDateTime_week_of_year_result = extern struct {
-    unnamed_0: union_unnamed_177 = @import("std").mem.zeroes(union_unnamed_177),
+    unnamed_0: union_unnamed_177 = __helpers.zeroes(union_unnamed_177),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_week_of_year_result = struct_temporal_PlainDateTime_week_of_year_result;
@@ -2678,7 +2685,7 @@ const union_unnamed_178 = extern union {
     ok: i32,
 };
 pub const struct_temporal_PlainDateTime_year_of_week_result = extern struct {
-    unnamed_0: union_unnamed_178 = @import("std").mem.zeroes(union_unnamed_178),
+    unnamed_0: union_unnamed_178 = __helpers.zeroes(union_unnamed_178),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_year_of_week_result = struct_temporal_PlainDateTime_year_of_week_result;
@@ -2693,7 +2700,7 @@ const union_unnamed_179 = extern union {
     ok: i32,
 };
 pub const struct_temporal_PlainDateTime_era_year_result = extern struct {
-    unnamed_0: union_unnamed_179 = @import("std").mem.zeroes(union_unnamed_179),
+    unnamed_0: union_unnamed_179 = __helpers.zeroes(union_unnamed_179),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_era_year_result = struct_temporal_PlainDateTime_era_year_result;
@@ -2703,7 +2710,7 @@ const union_unnamed_180 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_add_result = extern struct {
-    unnamed_0: union_unnamed_180 = @import("std").mem.zeroes(union_unnamed_180),
+    unnamed_0: union_unnamed_180 = __helpers.zeroes(union_unnamed_180),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_add_result = struct_temporal_PlainDateTime_add_result;
@@ -2713,7 +2720,7 @@ const union_unnamed_181 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_subtract_result = extern struct {
-    unnamed_0: union_unnamed_181 = @import("std").mem.zeroes(union_unnamed_181),
+    unnamed_0: union_unnamed_181 = __helpers.zeroes(union_unnamed_181),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_subtract_result = struct_temporal_PlainDateTime_subtract_result;
@@ -2723,7 +2730,7 @@ const union_unnamed_182 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_until_result = extern struct {
-    unnamed_0: union_unnamed_182 = @import("std").mem.zeroes(union_unnamed_182),
+    unnamed_0: union_unnamed_182 = __helpers.zeroes(union_unnamed_182),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_until_result = struct_temporal_PlainDateTime_until_result;
@@ -2733,7 +2740,7 @@ const union_unnamed_183 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_since_result = extern struct {
-    unnamed_0: union_unnamed_183 = @import("std").mem.zeroes(union_unnamed_183),
+    unnamed_0: union_unnamed_183 = __helpers.zeroes(union_unnamed_183),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_since_result = struct_temporal_PlainDateTime_since_result;
@@ -2745,7 +2752,7 @@ const union_unnamed_184 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_round_result = extern struct {
-    unnamed_0: union_unnamed_184 = @import("std").mem.zeroes(union_unnamed_184),
+    unnamed_0: union_unnamed_184 = __helpers.zeroes(union_unnamed_184),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_round_result = struct_temporal_PlainDateTime_round_result;
@@ -2757,7 +2764,7 @@ const union_unnamed_185 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_to_zoned_date_time_result = extern struct {
-    unnamed_0: union_unnamed_185 = @import("std").mem.zeroes(union_unnamed_185),
+    unnamed_0: union_unnamed_185 = __helpers.zeroes(union_unnamed_185),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_to_zoned_date_time_result = struct_temporal_PlainDateTime_to_zoned_date_time_result;
@@ -2767,7 +2774,7 @@ const union_unnamed_186 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_to_zoned_date_time_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_186 = @import("std").mem.zeroes(union_unnamed_186),
+    unnamed_0: union_unnamed_186 = __helpers.zeroes(union_unnamed_186),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_to_zoned_date_time_with_provider_result = struct_temporal_PlainDateTime_to_zoned_date_time_with_provider_result;
@@ -2777,7 +2784,7 @@ const union_unnamed_187 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_epoch_ms_for_utc_result = extern struct {
-    unnamed_0: union_unnamed_187 = @import("std").mem.zeroes(union_unnamed_187),
+    unnamed_0: union_unnamed_187 = __helpers.zeroes(union_unnamed_187),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_epoch_ms_for_utc_result = struct_temporal_PlainDateTime_epoch_ms_for_utc_result;
@@ -2786,7 +2793,7 @@ const union_unnamed_188 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainDateTime_to_ixdtf_string_result = extern struct {
-    unnamed_0: union_unnamed_188 = @import("std").mem.zeroes(union_unnamed_188),
+    unnamed_0: union_unnamed_188 = __helpers.zeroes(union_unnamed_188),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainDateTime_to_ixdtf_string_result = struct_temporal_PlainDateTime_to_ixdtf_string_result;
@@ -2798,7 +2805,7 @@ const union_unnamed_189 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_try_new_with_overflow_result = extern struct {
-    unnamed_0: union_unnamed_189 = @import("std").mem.zeroes(union_unnamed_189),
+    unnamed_0: union_unnamed_189 = __helpers.zeroes(union_unnamed_189),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_try_new_with_overflow_result = struct_temporal_PlainMonthDay_try_new_with_overflow_result;
@@ -2808,7 +2815,7 @@ const union_unnamed_190 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_from_partial_result = extern struct {
-    unnamed_0: union_unnamed_190 = @import("std").mem.zeroes(union_unnamed_190),
+    unnamed_0: union_unnamed_190 = __helpers.zeroes(union_unnamed_190),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_from_partial_result = struct_temporal_PlainMonthDay_from_partial_result;
@@ -2818,7 +2825,7 @@ const union_unnamed_191 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_from_parsed_result = extern struct {
-    unnamed_0: union_unnamed_191 = @import("std").mem.zeroes(union_unnamed_191),
+    unnamed_0: union_unnamed_191 = __helpers.zeroes(union_unnamed_191),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_from_parsed_result = struct_temporal_PlainMonthDay_from_parsed_result;
@@ -2828,7 +2835,7 @@ const union_unnamed_192 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_with_result = extern struct {
-    unnamed_0: union_unnamed_192 = @import("std").mem.zeroes(union_unnamed_192),
+    unnamed_0: union_unnamed_192 = __helpers.zeroes(union_unnamed_192),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_with_result = struct_temporal_PlainMonthDay_with_result;
@@ -2839,7 +2846,7 @@ const union_unnamed_193 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_193 = @import("std").mem.zeroes(union_unnamed_193),
+    unnamed_0: union_unnamed_193 = __helpers.zeroes(union_unnamed_193),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_from_utf8_result = struct_temporal_PlainMonthDay_from_utf8_result;
@@ -2849,7 +2856,7 @@ const union_unnamed_194 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_194 = @import("std").mem.zeroes(union_unnamed_194),
+    unnamed_0: union_unnamed_194 = __helpers.zeroes(union_unnamed_194),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_from_utf16_result = struct_temporal_PlainMonthDay_from_utf16_result;
@@ -2864,7 +2871,7 @@ const union_unnamed_195 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_to_plain_date_result = extern struct {
-    unnamed_0: union_unnamed_195 = @import("std").mem.zeroes(union_unnamed_195),
+    unnamed_0: union_unnamed_195 = __helpers.zeroes(union_unnamed_195),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_to_plain_date_result = struct_temporal_PlainMonthDay_to_plain_date_result;
@@ -2874,7 +2881,7 @@ const union_unnamed_196 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_epoch_ms_for_utc_result = extern struct {
-    unnamed_0: union_unnamed_196 = @import("std").mem.zeroes(union_unnamed_196),
+    unnamed_0: union_unnamed_196 = __helpers.zeroes(union_unnamed_196),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_epoch_ms_for_utc_result = struct_temporal_PlainMonthDay_epoch_ms_for_utc_result;
@@ -2884,7 +2891,7 @@ const union_unnamed_197 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_epoch_ms_for_result = extern struct {
-    unnamed_0: union_unnamed_197 = @import("std").mem.zeroes(union_unnamed_197),
+    unnamed_0: union_unnamed_197 = __helpers.zeroes(union_unnamed_197),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_epoch_ms_for_result = struct_temporal_PlainMonthDay_epoch_ms_for_result;
@@ -2894,7 +2901,7 @@ const union_unnamed_198 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainMonthDay_epoch_ms_for_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_198 = @import("std").mem.zeroes(union_unnamed_198),
+    unnamed_0: union_unnamed_198 = __helpers.zeroes(union_unnamed_198),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainMonthDay_epoch_ms_for_with_provider_result = struct_temporal_PlainMonthDay_epoch_ms_for_with_provider_result;
@@ -2907,7 +2914,7 @@ const union_unnamed_199 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_try_new_constrain_result = extern struct {
-    unnamed_0: union_unnamed_199 = @import("std").mem.zeroes(union_unnamed_199),
+    unnamed_0: union_unnamed_199 = __helpers.zeroes(union_unnamed_199),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_try_new_constrain_result = struct_temporal_PlainTime_try_new_constrain_result;
@@ -2917,7 +2924,7 @@ const union_unnamed_200 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_try_new_result = extern struct {
-    unnamed_0: union_unnamed_200 = @import("std").mem.zeroes(union_unnamed_200),
+    unnamed_0: union_unnamed_200 = __helpers.zeroes(union_unnamed_200),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_try_new_result = struct_temporal_PlainTime_try_new_result;
@@ -2927,7 +2934,7 @@ const union_unnamed_201 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_from_partial_result = extern struct {
-    unnamed_0: union_unnamed_201 = @import("std").mem.zeroes(union_unnamed_201),
+    unnamed_0: union_unnamed_201 = __helpers.zeroes(union_unnamed_201),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_from_partial_result = struct_temporal_PlainTime_from_partial_result;
@@ -2937,7 +2944,7 @@ const union_unnamed_202 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_from_epoch_milliseconds_result = extern struct {
-    unnamed_0: union_unnamed_202 = @import("std").mem.zeroes(union_unnamed_202),
+    unnamed_0: union_unnamed_202 = __helpers.zeroes(union_unnamed_202),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_from_epoch_milliseconds_result = struct_temporal_PlainTime_from_epoch_milliseconds_result;
@@ -2947,7 +2954,7 @@ const union_unnamed_203 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_from_epoch_milliseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_203 = @import("std").mem.zeroes(union_unnamed_203),
+    unnamed_0: union_unnamed_203 = __helpers.zeroes(union_unnamed_203),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_from_epoch_milliseconds_with_provider_result = struct_temporal_PlainTime_from_epoch_milliseconds_with_provider_result;
@@ -2957,7 +2964,7 @@ const union_unnamed_204 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_from_epoch_nanoseconds_result = extern struct {
-    unnamed_0: union_unnamed_204 = @import("std").mem.zeroes(union_unnamed_204),
+    unnamed_0: union_unnamed_204 = __helpers.zeroes(union_unnamed_204),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_from_epoch_nanoseconds_result = struct_temporal_PlainTime_from_epoch_nanoseconds_result;
@@ -2967,7 +2974,7 @@ const union_unnamed_205 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_from_epoch_nanoseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_205 = @import("std").mem.zeroes(union_unnamed_205),
+    unnamed_0: union_unnamed_205 = __helpers.zeroes(union_unnamed_205),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_from_epoch_nanoseconds_with_provider_result = struct_temporal_PlainTime_from_epoch_nanoseconds_with_provider_result;
@@ -2977,7 +2984,7 @@ const union_unnamed_206 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_epoch_ms_for_utc_result = extern struct {
-    unnamed_0: union_unnamed_206 = @import("std").mem.zeroes(union_unnamed_206),
+    unnamed_0: union_unnamed_206 = __helpers.zeroes(union_unnamed_206),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_epoch_ms_for_utc_result = struct_temporal_PlainTime_epoch_ms_for_utc_result;
@@ -2987,7 +2994,7 @@ const union_unnamed_207 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_with_result = extern struct {
-    unnamed_0: union_unnamed_207 = @import("std").mem.zeroes(union_unnamed_207),
+    unnamed_0: union_unnamed_207 = __helpers.zeroes(union_unnamed_207),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_with_result = struct_temporal_PlainTime_with_result;
@@ -2997,7 +3004,7 @@ const union_unnamed_208 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_208 = @import("std").mem.zeroes(union_unnamed_208),
+    unnamed_0: union_unnamed_208 = __helpers.zeroes(union_unnamed_208),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_from_utf8_result = struct_temporal_PlainTime_from_utf8_result;
@@ -3007,7 +3014,7 @@ const union_unnamed_209 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_209 = @import("std").mem.zeroes(union_unnamed_209),
+    unnamed_0: union_unnamed_209 = __helpers.zeroes(union_unnamed_209),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_from_utf16_result = struct_temporal_PlainTime_from_utf16_result;
@@ -3023,7 +3030,7 @@ const union_unnamed_210 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_add_result = extern struct {
-    unnamed_0: union_unnamed_210 = @import("std").mem.zeroes(union_unnamed_210),
+    unnamed_0: union_unnamed_210 = __helpers.zeroes(union_unnamed_210),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_add_result = struct_temporal_PlainTime_add_result;
@@ -3033,7 +3040,7 @@ const union_unnamed_211 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_subtract_result = extern struct {
-    unnamed_0: union_unnamed_211 = @import("std").mem.zeroes(union_unnamed_211),
+    unnamed_0: union_unnamed_211 = __helpers.zeroes(union_unnamed_211),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_subtract_result = struct_temporal_PlainTime_subtract_result;
@@ -3043,7 +3050,7 @@ const union_unnamed_212 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_until_result = extern struct {
-    unnamed_0: union_unnamed_212 = @import("std").mem.zeroes(union_unnamed_212),
+    unnamed_0: union_unnamed_212 = __helpers.zeroes(union_unnamed_212),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_until_result = struct_temporal_PlainTime_until_result;
@@ -3053,7 +3060,7 @@ const union_unnamed_213 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_since_result = extern struct {
-    unnamed_0: union_unnamed_213 = @import("std").mem.zeroes(union_unnamed_213),
+    unnamed_0: union_unnamed_213 = __helpers.zeroes(union_unnamed_213),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_since_result = struct_temporal_PlainTime_since_result;
@@ -3065,7 +3072,7 @@ const union_unnamed_214 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_round_result = extern struct {
-    unnamed_0: union_unnamed_214 = @import("std").mem.zeroes(union_unnamed_214),
+    unnamed_0: union_unnamed_214 = __helpers.zeroes(union_unnamed_214),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_round_result = struct_temporal_PlainTime_round_result;
@@ -3074,7 +3081,7 @@ const union_unnamed_215 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainTime_to_ixdtf_string_result = extern struct {
-    unnamed_0: union_unnamed_215 = @import("std").mem.zeroes(union_unnamed_215),
+    unnamed_0: union_unnamed_215 = __helpers.zeroes(union_unnamed_215),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainTime_to_ixdtf_string_result = struct_temporal_PlainTime_to_ixdtf_string_result;
@@ -3086,7 +3093,7 @@ const union_unnamed_216 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_try_new_with_overflow_result = extern struct {
-    unnamed_0: union_unnamed_216 = @import("std").mem.zeroes(union_unnamed_216),
+    unnamed_0: union_unnamed_216 = __helpers.zeroes(union_unnamed_216),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_try_new_with_overflow_result = struct_temporal_PlainYearMonth_try_new_with_overflow_result;
@@ -3096,7 +3103,7 @@ const union_unnamed_217 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_from_partial_result = extern struct {
-    unnamed_0: union_unnamed_217 = @import("std").mem.zeroes(union_unnamed_217),
+    unnamed_0: union_unnamed_217 = __helpers.zeroes(union_unnamed_217),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_from_partial_result = struct_temporal_PlainYearMonth_from_partial_result;
@@ -3106,7 +3113,7 @@ const union_unnamed_218 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_from_parsed_result = extern struct {
-    unnamed_0: union_unnamed_218 = @import("std").mem.zeroes(union_unnamed_218),
+    unnamed_0: union_unnamed_218 = __helpers.zeroes(union_unnamed_218),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_from_parsed_result = struct_temporal_PlainYearMonth_from_parsed_result;
@@ -3116,7 +3123,7 @@ const union_unnamed_219 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_with_result = extern struct {
-    unnamed_0: union_unnamed_219 = @import("std").mem.zeroes(union_unnamed_219),
+    unnamed_0: union_unnamed_219 = __helpers.zeroes(union_unnamed_219),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_with_result = struct_temporal_PlainYearMonth_with_result;
@@ -3126,7 +3133,7 @@ const union_unnamed_220 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_220 = @import("std").mem.zeroes(union_unnamed_220),
+    unnamed_0: union_unnamed_220 = __helpers.zeroes(union_unnamed_220),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_from_utf8_result = struct_temporal_PlainYearMonth_from_utf8_result;
@@ -3136,7 +3143,7 @@ const union_unnamed_221 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_221 = @import("std").mem.zeroes(union_unnamed_221),
+    unnamed_0: union_unnamed_221 = __helpers.zeroes(union_unnamed_221),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_from_utf16_result = struct_temporal_PlainYearMonth_from_utf16_result;
@@ -3153,7 +3160,7 @@ const union_unnamed_222 = extern union {
     ok: i32,
 };
 pub const struct_temporal_PlainYearMonth_era_year_result = extern struct {
-    unnamed_0: union_unnamed_222 = @import("std").mem.zeroes(union_unnamed_222),
+    unnamed_0: union_unnamed_222 = __helpers.zeroes(union_unnamed_222),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_era_year_result = struct_temporal_PlainYearMonth_era_year_result;
@@ -3165,7 +3172,7 @@ const union_unnamed_223 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_add_result = extern struct {
-    unnamed_0: union_unnamed_223 = @import("std").mem.zeroes(union_unnamed_223),
+    unnamed_0: union_unnamed_223 = __helpers.zeroes(union_unnamed_223),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_add_result = struct_temporal_PlainYearMonth_add_result;
@@ -3175,7 +3182,7 @@ const union_unnamed_224 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_subtract_result = extern struct {
-    unnamed_0: union_unnamed_224 = @import("std").mem.zeroes(union_unnamed_224),
+    unnamed_0: union_unnamed_224 = __helpers.zeroes(union_unnamed_224),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_subtract_result = struct_temporal_PlainYearMonth_subtract_result;
@@ -3185,7 +3192,7 @@ const union_unnamed_225 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_until_result = extern struct {
-    unnamed_0: union_unnamed_225 = @import("std").mem.zeroes(union_unnamed_225),
+    unnamed_0: union_unnamed_225 = __helpers.zeroes(union_unnamed_225),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_until_result = struct_temporal_PlainYearMonth_until_result;
@@ -3195,7 +3202,7 @@ const union_unnamed_226 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_since_result = extern struct {
-    unnamed_0: union_unnamed_226 = @import("std").mem.zeroes(union_unnamed_226),
+    unnamed_0: union_unnamed_226 = __helpers.zeroes(union_unnamed_226),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_since_result = struct_temporal_PlainYearMonth_since_result;
@@ -3207,7 +3214,7 @@ const union_unnamed_227 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_to_plain_date_result = extern struct {
-    unnamed_0: union_unnamed_227 = @import("std").mem.zeroes(union_unnamed_227),
+    unnamed_0: union_unnamed_227 = __helpers.zeroes(union_unnamed_227),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_to_plain_date_result = struct_temporal_PlainYearMonth_to_plain_date_result;
@@ -3217,7 +3224,7 @@ const union_unnamed_228 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_epoch_ms_for_utc_result = extern struct {
-    unnamed_0: union_unnamed_228 = @import("std").mem.zeroes(union_unnamed_228),
+    unnamed_0: union_unnamed_228 = __helpers.zeroes(union_unnamed_228),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_epoch_ms_for_utc_result = struct_temporal_PlainYearMonth_epoch_ms_for_utc_result;
@@ -3227,7 +3234,7 @@ const union_unnamed_229 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_epoch_ms_for_result = extern struct {
-    unnamed_0: union_unnamed_229 = @import("std").mem.zeroes(union_unnamed_229),
+    unnamed_0: union_unnamed_229 = __helpers.zeroes(union_unnamed_229),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_epoch_ms_for_result = struct_temporal_PlainYearMonth_epoch_ms_for_result;
@@ -3237,7 +3244,7 @@ const union_unnamed_230 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_PlainYearMonth_epoch_ms_for_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_230 = @import("std").mem.zeroes(union_unnamed_230),
+    unnamed_0: union_unnamed_230 = __helpers.zeroes(union_unnamed_230),
     is_ok: @"bool" = false,
 };
 pub const temporal_PlainYearMonth_epoch_ms_for_with_provider_result = struct_temporal_PlainYearMonth_epoch_ms_for_with_provider_result;
@@ -3250,7 +3257,7 @@ const union_unnamed_231 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_try_from_identifier_str_result = extern struct {
-    unnamed_0: union_unnamed_231 = @import("std").mem.zeroes(union_unnamed_231),
+    unnamed_0: union_unnamed_231 = __helpers.zeroes(union_unnamed_231),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_try_from_identifier_str_result = struct_temporal_TimeZone_try_from_identifier_str_result;
@@ -3260,7 +3267,7 @@ const union_unnamed_232 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_try_from_identifier_str_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_232 = @import("std").mem.zeroes(union_unnamed_232),
+    unnamed_0: union_unnamed_232 = __helpers.zeroes(union_unnamed_232),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_try_from_identifier_str_with_provider_result = struct_temporal_TimeZone_try_from_identifier_str_with_provider_result;
@@ -3270,7 +3277,7 @@ const union_unnamed_233 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_try_from_offset_str_result = extern struct {
-    unnamed_0: union_unnamed_233 = @import("std").mem.zeroes(union_unnamed_233),
+    unnamed_0: union_unnamed_233 = __helpers.zeroes(union_unnamed_233),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_try_from_offset_str_result = struct_temporal_TimeZone_try_from_offset_str_result;
@@ -3280,7 +3287,7 @@ const union_unnamed_234 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_try_from_str_result = extern struct {
-    unnamed_0: union_unnamed_234 = @import("std").mem.zeroes(union_unnamed_234),
+    unnamed_0: union_unnamed_234 = __helpers.zeroes(union_unnamed_234),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_try_from_str_result = struct_temporal_TimeZone_try_from_str_result;
@@ -3290,7 +3297,7 @@ const union_unnamed_235 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_try_from_str_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_235 = @import("std").mem.zeroes(union_unnamed_235),
+    unnamed_0: union_unnamed_235 = __helpers.zeroes(union_unnamed_235),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_try_from_str_with_provider_result = struct_temporal_TimeZone_try_from_str_with_provider_result;
@@ -3300,7 +3307,7 @@ const union_unnamed_236 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_identifier_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_236 = @import("std").mem.zeroes(union_unnamed_236),
+    unnamed_0: union_unnamed_236 = __helpers.zeroes(union_unnamed_236),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_identifier_with_provider_result = struct_temporal_TimeZone_identifier_with_provider_result;
@@ -3311,7 +3318,7 @@ const union_unnamed_237 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_utc_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_237 = @import("std").mem.zeroes(union_unnamed_237),
+    unnamed_0: union_unnamed_237 = __helpers.zeroes(union_unnamed_237),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_utc_with_provider_result = struct_temporal_TimeZone_utc_with_provider_result;
@@ -3322,7 +3329,7 @@ const union_unnamed_238 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_primary_identifier_result = extern struct {
-    unnamed_0: union_unnamed_238 = @import("std").mem.zeroes(union_unnamed_238),
+    unnamed_0: union_unnamed_238 = __helpers.zeroes(union_unnamed_238),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_primary_identifier_result = struct_temporal_TimeZone_primary_identifier_result;
@@ -3332,7 +3339,7 @@ const union_unnamed_239 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_TimeZone_primary_identifier_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_239 = @import("std").mem.zeroes(union_unnamed_239),
+    unnamed_0: union_unnamed_239 = __helpers.zeroes(union_unnamed_239),
     is_ok: @"bool" = false,
 };
 pub const temporal_TimeZone_primary_identifier_with_provider_result = struct_temporal_TimeZone_primary_identifier_with_provider_result;
@@ -3345,7 +3352,7 @@ const union_unnamed_240 = extern union {
     ok: DisplayOffset,
 };
 pub const struct_DisplayOffset_option = extern struct {
-    unnamed_0: union_unnamed_240 = @import("std").mem.zeroes(union_unnamed_240),
+    unnamed_0: union_unnamed_240 = __helpers.zeroes(union_unnamed_240),
     is_ok: @"bool" = false,
 };
 pub const DisplayOffset_option = struct_DisplayOffset_option;
@@ -3358,7 +3365,7 @@ const union_unnamed_241 = extern union {
     ok: DisplayTimeZone,
 };
 pub const struct_DisplayTimeZone_option = extern struct {
-    unnamed_0: union_unnamed_241 = @import("std").mem.zeroes(union_unnamed_241),
+    unnamed_0: union_unnamed_241 = __helpers.zeroes(union_unnamed_241),
     is_ok: @"bool" = false,
 };
 pub const DisplayTimeZone_option = struct_DisplayTimeZone_option;
@@ -3372,15 +3379,15 @@ const union_unnamed_242 = extern union {
     ok: OffsetDisambiguation,
 };
 pub const struct_OffsetDisambiguation_option = extern struct {
-    unnamed_0: union_unnamed_242 = @import("std").mem.zeroes(union_unnamed_242),
+    unnamed_0: union_unnamed_242 = __helpers.zeroes(union_unnamed_242),
     is_ok: @"bool" = false,
 };
 pub const OffsetDisambiguation_option = struct_OffsetDisambiguation_option;
 pub const struct_PartialZonedDateTime = extern struct {
-    date: PartialDate = @import("std").mem.zeroes(PartialDate),
-    time: PartialTime = @import("std").mem.zeroes(PartialTime),
-    offset: OptionStringView = @import("std").mem.zeroes(OptionStringView),
-    timezone: TimeZone_option = @import("std").mem.zeroes(TimeZone_option),
+    date: PartialDate = __helpers.zeroes(PartialDate),
+    time: PartialTime = __helpers.zeroes(PartialTime),
+    offset: OptionStringView = __helpers.zeroes(OptionStringView),
+    timezone: TimeZone_option = __helpers.zeroes(TimeZone_option),
     pub const temporal_ZonedDateTime_from_partial = __root.temporal_ZonedDateTime_from_partial;
     pub const temporal_ZonedDateTime_from_partial_with_provider = __root.temporal_ZonedDateTime_from_partial_with_provider;
     pub const partial = __root.temporal_ZonedDateTime_from_partial;
@@ -3391,7 +3398,7 @@ const union_unnamed_243 = extern union {
     ok: PartialZonedDateTime,
 };
 pub const struct_PartialZonedDateTime_option = extern struct {
-    unnamed_0: union_unnamed_243 = @import("std").mem.zeroes(union_unnamed_243),
+    unnamed_0: union_unnamed_243 = __helpers.zeroes(union_unnamed_243),
     is_ok: @"bool" = false,
 };
 pub const PartialZonedDateTime_option = struct_PartialZonedDateTime_option;
@@ -3403,7 +3410,7 @@ const union_unnamed_244 = extern union {
     ok: TransitionDirection,
 };
 pub const struct_TransitionDirection_option = extern struct {
-    unnamed_0: union_unnamed_244 = @import("std").mem.zeroes(union_unnamed_244),
+    unnamed_0: union_unnamed_244 = __helpers.zeroes(union_unnamed_244),
     is_ok: @"bool" = false,
 };
 pub const TransitionDirection_option = struct_TransitionDirection_option;
@@ -3412,7 +3419,7 @@ const union_unnamed_245 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_try_new_result = extern struct {
-    unnamed_0: union_unnamed_245 = @import("std").mem.zeroes(union_unnamed_245),
+    unnamed_0: union_unnamed_245 = __helpers.zeroes(union_unnamed_245),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_try_new_result = struct_temporal_ZonedDateTime_try_new_result;
@@ -3422,7 +3429,7 @@ const union_unnamed_246 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_try_new_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_246 = @import("std").mem.zeroes(union_unnamed_246),
+    unnamed_0: union_unnamed_246 = __helpers.zeroes(union_unnamed_246),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_try_new_with_provider_result = struct_temporal_ZonedDateTime_try_new_with_provider_result;
@@ -3432,7 +3439,7 @@ const union_unnamed_247 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_partial_result = extern struct {
-    unnamed_0: union_unnamed_247 = @import("std").mem.zeroes(union_unnamed_247),
+    unnamed_0: union_unnamed_247 = __helpers.zeroes(union_unnamed_247),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_partial_result = struct_temporal_ZonedDateTime_from_partial_result;
@@ -3442,7 +3449,7 @@ const union_unnamed_248 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_partial_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_248 = @import("std").mem.zeroes(union_unnamed_248),
+    unnamed_0: union_unnamed_248 = __helpers.zeroes(union_unnamed_248),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_partial_with_provider_result = struct_temporal_ZonedDateTime_from_partial_with_provider_result;
@@ -3452,7 +3459,7 @@ const union_unnamed_249 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_parsed_result = extern struct {
-    unnamed_0: union_unnamed_249 = @import("std").mem.zeroes(union_unnamed_249),
+    unnamed_0: union_unnamed_249 = __helpers.zeroes(union_unnamed_249),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_parsed_result = struct_temporal_ZonedDateTime_from_parsed_result;
@@ -3462,7 +3469,7 @@ const union_unnamed_250 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_parsed_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_250 = @import("std").mem.zeroes(union_unnamed_250),
+    unnamed_0: union_unnamed_250 = __helpers.zeroes(union_unnamed_250),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_parsed_with_provider_result = struct_temporal_ZonedDateTime_from_parsed_with_provider_result;
@@ -3472,7 +3479,7 @@ const union_unnamed_251 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_utf8_result = extern struct {
-    unnamed_0: union_unnamed_251 = @import("std").mem.zeroes(union_unnamed_251),
+    unnamed_0: union_unnamed_251 = __helpers.zeroes(union_unnamed_251),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_utf8_result = struct_temporal_ZonedDateTime_from_utf8_result;
@@ -3482,7 +3489,7 @@ const union_unnamed_252 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_utf8_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_252 = @import("std").mem.zeroes(union_unnamed_252),
+    unnamed_0: union_unnamed_252 = __helpers.zeroes(union_unnamed_252),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_utf8_with_provider_result = struct_temporal_ZonedDateTime_from_utf8_with_provider_result;
@@ -3492,7 +3499,7 @@ const union_unnamed_253 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_utf16_result = extern struct {
-    unnamed_0: union_unnamed_253 = @import("std").mem.zeroes(union_unnamed_253),
+    unnamed_0: union_unnamed_253 = __helpers.zeroes(union_unnamed_253),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_utf16_result = struct_temporal_ZonedDateTime_from_utf16_result;
@@ -3502,7 +3509,7 @@ const union_unnamed_254 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_utf16_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_254 = @import("std").mem.zeroes(union_unnamed_254),
+    unnamed_0: union_unnamed_254 = __helpers.zeroes(union_unnamed_254),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_utf16_with_provider_result = struct_temporal_ZonedDateTime_from_utf16_with_provider_result;
@@ -3513,7 +3520,7 @@ const union_unnamed_255 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_epoch_milliseconds_result = extern struct {
-    unnamed_0: union_unnamed_255 = @import("std").mem.zeroes(union_unnamed_255),
+    unnamed_0: union_unnamed_255 = __helpers.zeroes(union_unnamed_255),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_epoch_milliseconds_result = struct_temporal_ZonedDateTime_from_epoch_milliseconds_result;
@@ -3523,7 +3530,7 @@ const union_unnamed_256 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_epoch_milliseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_256 = @import("std").mem.zeroes(union_unnamed_256),
+    unnamed_0: union_unnamed_256 = __helpers.zeroes(union_unnamed_256),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_epoch_milliseconds_with_provider_result = struct_temporal_ZonedDateTime_from_epoch_milliseconds_with_provider_result;
@@ -3533,7 +3540,7 @@ const union_unnamed_257 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_epoch_nanoseconds_result = extern struct {
-    unnamed_0: union_unnamed_257 = @import("std").mem.zeroes(union_unnamed_257),
+    unnamed_0: union_unnamed_257 = __helpers.zeroes(union_unnamed_257),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_epoch_nanoseconds_result = struct_temporal_ZonedDateTime_from_epoch_nanoseconds_result;
@@ -3543,7 +3550,7 @@ const union_unnamed_258 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_from_epoch_nanoseconds_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_258 = @import("std").mem.zeroes(union_unnamed_258),
+    unnamed_0: union_unnamed_258 = __helpers.zeroes(union_unnamed_258),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_from_epoch_nanoseconds_with_provider_result = struct_temporal_ZonedDateTime_from_epoch_nanoseconds_with_provider_result;
@@ -3556,7 +3563,7 @@ const union_unnamed_259 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_with_result = extern struct {
-    unnamed_0: union_unnamed_259 = @import("std").mem.zeroes(union_unnamed_259),
+    unnamed_0: union_unnamed_259 = __helpers.zeroes(union_unnamed_259),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_with_result = struct_temporal_ZonedDateTime_with_result;
@@ -3566,7 +3573,7 @@ const union_unnamed_260 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_with_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_260 = @import("std").mem.zeroes(union_unnamed_260),
+    unnamed_0: union_unnamed_260 = __helpers.zeroes(union_unnamed_260),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_with_with_provider_result = struct_temporal_ZonedDateTime_with_with_provider_result;
@@ -3576,7 +3583,7 @@ const union_unnamed_261 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_with_timezone_result = extern struct {
-    unnamed_0: union_unnamed_261 = @import("std").mem.zeroes(union_unnamed_261),
+    unnamed_0: union_unnamed_261 = __helpers.zeroes(union_unnamed_261),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_with_timezone_result = struct_temporal_ZonedDateTime_with_timezone_result;
@@ -3586,7 +3593,7 @@ const union_unnamed_262 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_with_timezone_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_262 = @import("std").mem.zeroes(union_unnamed_262),
+    unnamed_0: union_unnamed_262 = __helpers.zeroes(union_unnamed_262),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_with_timezone_with_provider_result = struct_temporal_ZonedDateTime_with_timezone_with_provider_result;
@@ -3599,7 +3606,7 @@ const union_unnamed_263 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_equals_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_263 = @import("std").mem.zeroes(union_unnamed_263),
+    unnamed_0: union_unnamed_263 = __helpers.zeroes(union_unnamed_263),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_equals_with_provider_result = struct_temporal_ZonedDateTime_equals_with_provider_result;
@@ -3608,7 +3615,7 @@ const union_unnamed_264 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_offset_result = extern struct {
-    unnamed_0: union_unnamed_264 = @import("std").mem.zeroes(union_unnamed_264),
+    unnamed_0: union_unnamed_264 = __helpers.zeroes(union_unnamed_264),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_offset_result = struct_temporal_ZonedDateTime_offset_result;
@@ -3618,7 +3625,7 @@ const union_unnamed_265 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_start_of_day_result = extern struct {
-    unnamed_0: union_unnamed_265 = @import("std").mem.zeroes(union_unnamed_265),
+    unnamed_0: union_unnamed_265 = __helpers.zeroes(union_unnamed_265),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_start_of_day_result = struct_temporal_ZonedDateTime_start_of_day_result;
@@ -3628,7 +3635,7 @@ const union_unnamed_266 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_start_of_day_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_266 = @import("std").mem.zeroes(union_unnamed_266),
+    unnamed_0: union_unnamed_266 = __helpers.zeroes(union_unnamed_266),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_start_of_day_with_provider_result = struct_temporal_ZonedDateTime_start_of_day_with_provider_result;
@@ -3638,7 +3645,7 @@ const union_unnamed_267 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_get_time_zone_transition_result = extern struct {
-    unnamed_0: union_unnamed_267 = @import("std").mem.zeroes(union_unnamed_267),
+    unnamed_0: union_unnamed_267 = __helpers.zeroes(union_unnamed_267),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_get_time_zone_transition_result = struct_temporal_ZonedDateTime_get_time_zone_transition_result;
@@ -3648,7 +3655,7 @@ const union_unnamed_268 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_get_time_zone_transition_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_268 = @import("std").mem.zeroes(union_unnamed_268),
+    unnamed_0: union_unnamed_268 = __helpers.zeroes(union_unnamed_268),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_get_time_zone_transition_with_provider_result = struct_temporal_ZonedDateTime_get_time_zone_transition_with_provider_result;
@@ -3658,7 +3665,7 @@ const union_unnamed_269 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_hours_in_day_result = extern struct {
-    unnamed_0: union_unnamed_269 = @import("std").mem.zeroes(union_unnamed_269),
+    unnamed_0: union_unnamed_269 = __helpers.zeroes(union_unnamed_269),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_hours_in_day_result = struct_temporal_ZonedDateTime_hours_in_day_result;
@@ -3668,7 +3675,7 @@ const union_unnamed_270 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_hours_in_day_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_270 = @import("std").mem.zeroes(union_unnamed_270),
+    unnamed_0: union_unnamed_270 = __helpers.zeroes(union_unnamed_270),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_hours_in_day_with_provider_result = struct_temporal_ZonedDateTime_hours_in_day_with_provider_result;
@@ -3680,7 +3687,7 @@ const union_unnamed_271 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_to_ixdtf_string_result = extern struct {
-    unnamed_0: union_unnamed_271 = @import("std").mem.zeroes(union_unnamed_271),
+    unnamed_0: union_unnamed_271 = __helpers.zeroes(union_unnamed_271),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_to_ixdtf_string_result = struct_temporal_ZonedDateTime_to_ixdtf_string_result;
@@ -3689,7 +3696,7 @@ const union_unnamed_272 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_to_ixdtf_string_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_272 = @import("std").mem.zeroes(union_unnamed_272),
+    unnamed_0: union_unnamed_272 = __helpers.zeroes(union_unnamed_272),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_to_ixdtf_string_with_provider_result = struct_temporal_ZonedDateTime_to_ixdtf_string_with_provider_result;
@@ -3700,7 +3707,7 @@ const union_unnamed_273 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_with_plain_time_result = extern struct {
-    unnamed_0: union_unnamed_273 = @import("std").mem.zeroes(union_unnamed_273),
+    unnamed_0: union_unnamed_273 = __helpers.zeroes(union_unnamed_273),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_with_plain_time_result = struct_temporal_ZonedDateTime_with_plain_time_result;
@@ -3710,7 +3717,7 @@ const union_unnamed_274 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_with_plain_time_and_provider_result = extern struct {
-    unnamed_0: union_unnamed_274 = @import("std").mem.zeroes(union_unnamed_274),
+    unnamed_0: union_unnamed_274 = __helpers.zeroes(union_unnamed_274),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_with_plain_time_and_provider_result = struct_temporal_ZonedDateTime_with_plain_time_and_provider_result;
@@ -3720,7 +3727,7 @@ const union_unnamed_275 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_add_result = extern struct {
-    unnamed_0: union_unnamed_275 = @import("std").mem.zeroes(union_unnamed_275),
+    unnamed_0: union_unnamed_275 = __helpers.zeroes(union_unnamed_275),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_add_result = struct_temporal_ZonedDateTime_add_result;
@@ -3730,7 +3737,7 @@ const union_unnamed_276 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_add_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_276 = @import("std").mem.zeroes(union_unnamed_276),
+    unnamed_0: union_unnamed_276 = __helpers.zeroes(union_unnamed_276),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_add_with_provider_result = struct_temporal_ZonedDateTime_add_with_provider_result;
@@ -3740,7 +3747,7 @@ const union_unnamed_277 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_subtract_result = extern struct {
-    unnamed_0: union_unnamed_277 = @import("std").mem.zeroes(union_unnamed_277),
+    unnamed_0: union_unnamed_277 = __helpers.zeroes(union_unnamed_277),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_subtract_result = struct_temporal_ZonedDateTime_subtract_result;
@@ -3750,7 +3757,7 @@ const union_unnamed_278 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_subtract_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_278 = @import("std").mem.zeroes(union_unnamed_278),
+    unnamed_0: union_unnamed_278 = __helpers.zeroes(union_unnamed_278),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_subtract_with_provider_result = struct_temporal_ZonedDateTime_subtract_with_provider_result;
@@ -3760,7 +3767,7 @@ const union_unnamed_279 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_until_result = extern struct {
-    unnamed_0: union_unnamed_279 = @import("std").mem.zeroes(union_unnamed_279),
+    unnamed_0: union_unnamed_279 = __helpers.zeroes(union_unnamed_279),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_until_result = struct_temporal_ZonedDateTime_until_result;
@@ -3770,7 +3777,7 @@ const union_unnamed_280 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_until_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_280 = @import("std").mem.zeroes(union_unnamed_280),
+    unnamed_0: union_unnamed_280 = __helpers.zeroes(union_unnamed_280),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_until_with_provider_result = struct_temporal_ZonedDateTime_until_with_provider_result;
@@ -3780,7 +3787,7 @@ const union_unnamed_281 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_since_result = extern struct {
-    unnamed_0: union_unnamed_281 = @import("std").mem.zeroes(union_unnamed_281),
+    unnamed_0: union_unnamed_281 = __helpers.zeroes(union_unnamed_281),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_since_result = struct_temporal_ZonedDateTime_since_result;
@@ -3790,7 +3797,7 @@ const union_unnamed_282 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_since_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_282 = @import("std").mem.zeroes(union_unnamed_282),
+    unnamed_0: union_unnamed_282 = __helpers.zeroes(union_unnamed_282),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_since_with_provider_result = struct_temporal_ZonedDateTime_since_with_provider_result;
@@ -3800,7 +3807,7 @@ const union_unnamed_283 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_round_result = extern struct {
-    unnamed_0: union_unnamed_283 = @import("std").mem.zeroes(union_unnamed_283),
+    unnamed_0: union_unnamed_283 = __helpers.zeroes(union_unnamed_283),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_round_result = struct_temporal_ZonedDateTime_round_result;
@@ -3810,7 +3817,7 @@ const union_unnamed_284 = extern union {
     err: TemporalError,
 };
 pub const struct_temporal_ZonedDateTime_round_with_provider_result = extern struct {
-    unnamed_0: union_unnamed_284 = @import("std").mem.zeroes(union_unnamed_284),
+    unnamed_0: union_unnamed_284 = __helpers.zeroes(union_unnamed_284),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_round_with_provider_result = struct_temporal_ZonedDateTime_round_with_provider_result;
@@ -3832,7 +3839,7 @@ const union_unnamed_285 = extern union {
     ok: u8,
 };
 pub const struct_temporal_ZonedDateTime_week_of_year_result = extern struct {
-    unnamed_0: union_unnamed_285 = @import("std").mem.zeroes(union_unnamed_285),
+    unnamed_0: union_unnamed_285 = __helpers.zeroes(union_unnamed_285),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_week_of_year_result = struct_temporal_ZonedDateTime_week_of_year_result;
@@ -3841,7 +3848,7 @@ const union_unnamed_286 = extern union {
     ok: i32,
 };
 pub const struct_temporal_ZonedDateTime_year_of_week_result = extern struct {
-    unnamed_0: union_unnamed_286 = @import("std").mem.zeroes(union_unnamed_286),
+    unnamed_0: union_unnamed_286 = __helpers.zeroes(union_unnamed_286),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_year_of_week_result = struct_temporal_ZonedDateTime_year_of_week_result;
@@ -3856,10 +3863,441 @@ const union_unnamed_287 = extern union {
     ok: i32,
 };
 pub const struct_temporal_ZonedDateTime_era_year_result = extern struct {
-    unnamed_0: union_unnamed_287 = @import("std").mem.zeroes(union_unnamed_287),
+    unnamed_0: union_unnamed_287 = __helpers.zeroes(union_unnamed_287),
     is_ok: @"bool" = false,
 };
 pub const temporal_ZonedDateTime_era_year_result = struct_temporal_ZonedDateTime_era_year_result;
 pub extern fn temporal_ZonedDateTime_era_year(self: ?*const ZonedDateTime) temporal_ZonedDateTime_era_year_result;
 pub extern fn temporal_ZonedDateTime_clone(self: ?*const ZonedDateTime) ?*ZonedDateTime;
 pub extern fn temporal_ZonedDateTime_destroy(self: ?*ZonedDateTime) void;
+
+pub const __VERSION__ = "Aro 0.2.0-dev-zsf.3";
+pub const __Aro__ = "";
+pub const __STDC__ = @as(c_int, 1);
+pub const __STDC_HOSTED__ = @as(c_int, 1);
+pub const __STDC_UTF_16__ = @as(c_int, 1);
+pub const __STDC_UTF_32__ = @as(c_int, 1);
+pub const __STDC_EMBED_NOT_FOUND__ = @as(c_int, 0);
+pub const __STDC_EMBED_FOUND__ = @as(c_int, 1);
+pub const __STDC_EMBED_EMPTY__ = @as(c_int, 2);
+pub const __STDC_VERSION__ = @as(c_long, 201710);
+pub const __GNUC__ = @as(c_int, 7);
+pub const __GNUC_MINOR__ = @as(c_int, 1);
+pub const __GNUC_PATCHLEVEL__ = @as(c_int, 0);
+pub const __ARO_EMULATE_NO__ = @as(c_int, 0);
+pub const __ARO_EMULATE_CLANG__ = @as(c_int, 1);
+pub const __ARO_EMULATE_GCC__ = @as(c_int, 2);
+pub const __ARO_EMULATE_MSVC__ = @as(c_int, 3);
+pub const __ARO_EMULATE__ = __ARO_EMULATE_GCC__;
+pub inline fn __building_module(x: anytype) @TypeOf(@as(c_int, 0)) {
+    _ = &x;
+    return @as(c_int, 0);
+}
+pub const linux = @as(c_int, 1);
+pub const __linux = @as(c_int, 1);
+pub const __linux__ = @as(c_int, 1);
+pub const unix = @as(c_int, 1);
+pub const __unix = @as(c_int, 1);
+pub const __unix__ = @as(c_int, 1);
+pub const __code_model_small__ = @as(c_int, 1);
+pub const __amd64__ = @as(c_int, 1);
+pub const __amd64 = @as(c_int, 1);
+pub const __x86_64__ = @as(c_int, 1);
+pub const __x86_64 = @as(c_int, 1);
+pub const __SEG_GS = @as(c_int, 1);
+pub const __SEG_FS = @as(c_int, 1);
+pub const __seg_gs = @compileError("unable to translate macro: undefined identifier `address_space`");
+// <builtin>:33:9
+pub const __seg_fs = @compileError("unable to translate macro: undefined identifier `address_space`");
+// <builtin>:34:9
+pub const __FXSR__ = @as(c_int, 1);
+pub const __SSE2__ = @as(c_int, 1);
+pub const __SSE__ = @as(c_int, 1);
+pub const __SSE_MATH__ = @as(c_int, 1);
+pub const __MMX__ = @as(c_int, 1);
+pub const __GCC_HAVE_SYNC_COMPARE_AND_SWAP_8 = @as(c_int, 1);
+pub const __SIZEOF_FLOAT128__ = @as(c_int, 16);
+pub const _LP64 = @as(c_int, 1);
+pub const __LP64__ = @as(c_int, 1);
+pub const __FLOAT128__ = @as(c_int, 1);
+pub const __ORDER_LITTLE_ENDIAN__ = @as(c_int, 1234);
+pub const __ORDER_BIG_ENDIAN__ = @as(c_int, 4321);
+pub const __ORDER_PDP_ENDIAN__ = @as(c_int, 3412);
+pub const __BYTE_ORDER__ = __ORDER_LITTLE_ENDIAN__;
+pub const __LITTLE_ENDIAN__ = @as(c_int, 1);
+pub const __ELF__ = @as(c_int, 1);
+pub const __ATOMIC_RELAXED = @as(c_int, 0);
+pub const __ATOMIC_CONSUME = @as(c_int, 1);
+pub const __ATOMIC_ACQUIRE = @as(c_int, 2);
+pub const __ATOMIC_RELEASE = @as(c_int, 3);
+pub const __ATOMIC_ACQ_REL = @as(c_int, 4);
+pub const __ATOMIC_SEQ_CST = @as(c_int, 5);
+pub const __ATOMIC_BOOL_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_CHAR_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_CHAR16_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_CHAR32_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_WCHAR_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_WINT_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_SHORT_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_INT_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_LONG_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_LLONG_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_POINTER_LOCK_FREE = @as(c_int, 1);
+pub const __CHAR_UNSIGNED__ = @as(c_int, 1);
+pub const __WINT_UNSIGNED__ = @as(c_int, 1);
+pub const __CHAR_BIT__ = @as(c_int, 8);
+pub const __BOOL_WIDTH__ = @as(c_int, 8);
+pub const __SCHAR_MAX__ = @as(c_int, 127);
+pub const __SCHAR_WIDTH__ = @as(c_int, 8);
+pub const __SHRT_MAX__ = @as(c_int, 32767);
+pub const __SHRT_WIDTH__ = @as(c_int, 16);
+pub const __INT_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_WIDTH__ = @as(c_int, 32);
+pub const __LONG_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __LONG_WIDTH__ = @as(c_int, 64);
+pub const __LONG_LONG_MAX__ = @as(c_longlong, 9223372036854775807);
+pub const __LONG_LONG_WIDTH__ = @as(c_int, 64);
+pub const __WCHAR_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __WCHAR_WIDTH__ = @as(c_int, 32);
+pub const __WCHAR_MIN__ = -__WCHAR_MAX__ - @as(c_int, 1);
+pub const __WINT_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const __WINT_WIDTH__ = @as(c_int, 32);
+pub const __WINT_MIN__ = @as(c_uint, 0);
+pub const __INTMAX_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __INTMAX_WIDTH__ = @as(c_int, 64);
+pub const __SIZE_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __SIZE_WIDTH__ = @as(c_int, 64);
+pub const __UINTMAX_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINTMAX_WIDTH__ = @as(c_int, 64);
+pub const __PTRDIFF_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __PTRDIFF_WIDTH__ = @as(c_int, 64);
+pub const __INTPTR_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __INTPTR_WIDTH__ = @as(c_int, 64);
+pub const __UINTPTR_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINTPTR_WIDTH__ = @as(c_int, 64);
+pub const __SIG_ATOMIC_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __SIG_ATOMIC_WIDTH__ = @as(c_int, 32);
+pub const __BITINT_MAXWIDTH__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __SIZEOF_FLOAT__ = @as(c_int, 4);
+pub const __SIZEOF_DOUBLE__ = @as(c_int, 8);
+pub const __SIZEOF_LONG_DOUBLE__ = @as(c_int, 16);
+pub const __SIZEOF_SHORT__ = @as(c_int, 2);
+pub const __SIZEOF_INT__ = @as(c_int, 4);
+pub const __SIZEOF_LONG__ = @as(c_int, 8);
+pub const __SIZEOF_LONG_LONG__ = @as(c_int, 8);
+pub const __SIZEOF_POINTER__ = @as(c_int, 8);
+pub const __SIZEOF_PTRDIFF_T__ = @as(c_int, 8);
+pub const __SIZEOF_SIZE_T__ = @as(c_int, 8);
+pub const __SIZEOF_WCHAR_T__ = @as(c_int, 4);
+pub const __SIZEOF_WINT_T__ = @as(c_int, 4);
+pub const __SIZEOF_INT128__ = @as(c_int, 16);
+pub const __INTPTR_TYPE__ = c_long;
+pub const __UINTPTR_TYPE__ = c_ulong;
+pub const __INTMAX_TYPE__ = c_long;
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+// <builtin>:119:9
+pub const __INTMAX_C = __helpers.L_SUFFIX;
+pub const __UINTMAX_TYPE__ = c_ulong;
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+// <builtin>:122:9
+pub const __UINTMAX_C = __helpers.UL_SUFFIX;
+pub const __PTRDIFF_TYPE__ = c_long;
+pub const __SIZE_TYPE__ = c_ulong;
+pub const __WCHAR_TYPE__ = c_int;
+pub const __WINT_TYPE__ = c_uint;
+pub const __CHAR16_TYPE__ = c_ushort;
+pub const __CHAR32_TYPE__ = c_uint;
+pub const __INT8_TYPE__ = i8;
+pub const __INT8_FMTd__ = "hhd";
+pub const __INT8_FMTi__ = "hhi";
+pub const __INT8_C_SUFFIX__ = "";
+pub inline fn __INT8_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __INT16_TYPE__ = c_short;
+pub const __INT16_FMTd__ = "hd";
+pub const __INT16_FMTi__ = "hi";
+pub const __INT16_C_SUFFIX__ = "";
+pub inline fn __INT16_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __INT32_TYPE__ = c_int;
+pub const __INT32_FMTd__ = "d";
+pub const __INT32_FMTi__ = "i";
+pub const __INT32_C_SUFFIX__ = "";
+pub inline fn __INT32_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __INT64_TYPE__ = c_long;
+pub const __INT64_FMTd__ = "ld";
+pub const __INT64_FMTi__ = "li";
+pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+// <builtin>:148:9
+pub const __INT64_C = __helpers.L_SUFFIX;
+pub const __UINT8_TYPE__ = u8;
+pub const __UINT8_FMTo__ = "hho";
+pub const __UINT8_FMTu__ = "hhu";
+pub const __UINT8_FMTx__ = "hhx";
+pub const __UINT8_FMTX__ = "hhX";
+pub const __UINT8_C_SUFFIX__ = "";
+pub inline fn __UINT8_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __UINT8_MAX__ = @as(c_int, 255);
+pub const __INT8_MAX__ = @as(c_int, 127);
+pub const __UINT16_TYPE__ = c_ushort;
+pub const __UINT16_FMTo__ = "ho";
+pub const __UINT16_FMTu__ = "hu";
+pub const __UINT16_FMTx__ = "hx";
+pub const __UINT16_FMTX__ = "hX";
+pub const __UINT16_C_SUFFIX__ = "";
+pub inline fn __UINT16_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __UINT16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __INT16_MAX__ = @as(c_int, 32767);
+pub const __UINT32_TYPE__ = c_uint;
+pub const __UINT32_FMTo__ = "o";
+pub const __UINT32_FMTu__ = "u";
+pub const __UINT32_FMTx__ = "x";
+pub const __UINT32_FMTX__ = "X";
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+// <builtin>:173:9
+pub const __UINT32_C = __helpers.U_SUFFIX;
+pub const __UINT32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const __INT32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __UINT64_TYPE__ = c_ulong;
+pub const __UINT64_FMTo__ = "lo";
+pub const __UINT64_FMTu__ = "lu";
+pub const __UINT64_FMTx__ = "lx";
+pub const __UINT64_FMTX__ = "lX";
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+// <builtin>:182:9
+pub const __UINT64_C = __helpers.UL_SUFFIX;
+pub const __UINT64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __INT64_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __INT_LEAST8_TYPE__ = i8;
+pub const __INT_LEAST8_MAX__ = @as(c_int, 127);
+pub const __INT_LEAST8_WIDTH__ = @as(c_int, 8);
+pub const INT_LEAST8_FMTd__ = "hhd";
+pub const INT_LEAST8_FMTi__ = "hhi";
+pub const __UINT_LEAST8_TYPE__ = u8;
+pub const __UINT_LEAST8_MAX__ = @as(c_int, 255);
+pub const UINT_LEAST8_FMTo__ = "hho";
+pub const UINT_LEAST8_FMTu__ = "hhu";
+pub const UINT_LEAST8_FMTx__ = "hhx";
+pub const UINT_LEAST8_FMTX__ = "hhX";
+pub const __INT_FAST8_TYPE__ = i8;
+pub const __INT_FAST8_MAX__ = @as(c_int, 127);
+pub const __INT_FAST8_WIDTH__ = @as(c_int, 8);
+pub const INT_FAST8_FMTd__ = "hhd";
+pub const INT_FAST8_FMTi__ = "hhi";
+pub const __UINT_FAST8_TYPE__ = u8;
+pub const __UINT_FAST8_MAX__ = @as(c_int, 255);
+pub const UINT_FAST8_FMTo__ = "hho";
+pub const UINT_FAST8_FMTu__ = "hhu";
+pub const UINT_FAST8_FMTx__ = "hhx";
+pub const UINT_FAST8_FMTX__ = "hhX";
+pub const __INT_LEAST16_TYPE__ = c_short;
+pub const __INT_LEAST16_MAX__ = @as(c_int, 32767);
+pub const __INT_LEAST16_WIDTH__ = @as(c_int, 16);
+pub const INT_LEAST16_FMTd__ = "hd";
+pub const INT_LEAST16_FMTi__ = "hi";
+pub const __UINT_LEAST16_TYPE__ = c_ushort;
+pub const __UINT_LEAST16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const UINT_LEAST16_FMTo__ = "ho";
+pub const UINT_LEAST16_FMTu__ = "hu";
+pub const UINT_LEAST16_FMTx__ = "hx";
+pub const UINT_LEAST16_FMTX__ = "hX";
+pub const __INT_FAST16_TYPE__ = c_short;
+pub const __INT_FAST16_MAX__ = @as(c_int, 32767);
+pub const __INT_FAST16_WIDTH__ = @as(c_int, 16);
+pub const INT_FAST16_FMTd__ = "hd";
+pub const INT_FAST16_FMTi__ = "hi";
+pub const __UINT_FAST16_TYPE__ = c_ushort;
+pub const __UINT_FAST16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const UINT_FAST16_FMTo__ = "ho";
+pub const UINT_FAST16_FMTu__ = "hu";
+pub const UINT_FAST16_FMTx__ = "hx";
+pub const UINT_FAST16_FMTX__ = "hX";
+pub const __INT_LEAST32_TYPE__ = c_int;
+pub const __INT_LEAST32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_LEAST32_WIDTH__ = @as(c_int, 32);
+pub const INT_LEAST32_FMTd__ = "d";
+pub const INT_LEAST32_FMTi__ = "i";
+pub const __UINT_LEAST32_TYPE__ = c_uint;
+pub const __UINT_LEAST32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const UINT_LEAST32_FMTo__ = "o";
+pub const UINT_LEAST32_FMTu__ = "u";
+pub const UINT_LEAST32_FMTx__ = "x";
+pub const UINT_LEAST32_FMTX__ = "X";
+pub const __INT_FAST32_TYPE__ = c_int;
+pub const __INT_FAST32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_FAST32_WIDTH__ = @as(c_int, 32);
+pub const INT_FAST32_FMTd__ = "d";
+pub const INT_FAST32_FMTi__ = "i";
+pub const __UINT_FAST32_TYPE__ = c_uint;
+pub const __UINT_FAST32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const UINT_FAST32_FMTo__ = "o";
+pub const UINT_FAST32_FMTu__ = "u";
+pub const UINT_FAST32_FMTx__ = "x";
+pub const UINT_FAST32_FMTX__ = "X";
+pub const __INT_LEAST64_TYPE__ = c_long;
+pub const __INT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
+pub const INT_LEAST64_FMTd__ = "ld";
+pub const INT_LEAST64_FMTi__ = "li";
+pub const __UINT_LEAST64_TYPE__ = c_ulong;
+pub const __UINT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const UINT_LEAST64_FMTo__ = "lo";
+pub const UINT_LEAST64_FMTu__ = "lu";
+pub const UINT_LEAST64_FMTx__ = "lx";
+pub const UINT_LEAST64_FMTX__ = "lX";
+pub const __INT_FAST64_TYPE__ = c_long;
+pub const __INT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
+pub const INT_FAST64_FMTd__ = "ld";
+pub const INT_FAST64_FMTi__ = "li";
+pub const __UINT_FAST64_TYPE__ = c_ulong;
+pub const __UINT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const UINT_FAST64_FMTo__ = "lo";
+pub const UINT_FAST64_FMTu__ = "lu";
+pub const UINT_FAST64_FMTx__ = "lx";
+pub const UINT_FAST64_FMTX__ = "lX";
+pub const __FLT16_DENORM_MIN__ = @as(f16, 5.9604644775390625e-8);
+pub const __FLT16_HAS_DENORM__ = "";
+pub const __FLT16_DIG__ = @as(c_int, 3);
+pub const __FLT16_DECIMAL_DIG__ = @as(c_int, 5);
+pub const __FLT16_EPSILON__ = @as(f16, 9.765625e-4);
+pub const __FLT16_HAS_INFINITY__ = "";
+pub const __FLT16_HAS_QUIET_NAN__ = "";
+pub const __FLT16_MANT_DIG__ = @as(c_int, 11);
+pub const __FLT16_MAX_10_EXP__ = @as(c_int, 4);
+pub const __FLT16_MAX_EXP__ = @as(c_int, 16);
+pub const __FLT16_MAX__ = @as(f16, 6.5504e+4);
+pub const __FLT16_MIN_10_EXP__ = -@as(c_int, 4);
+pub const __FLT16_MIN_EXP__ = -@as(c_int, 13);
+pub const __FLT16_MIN__ = @as(f16, 6.103515625e-5);
+pub const __FLT_DENORM_MIN__ = @as(f32, 1.40129846e-45);
+pub const __FLT_HAS_DENORM__ = "";
+pub const __FLT_DIG__ = @as(c_int, 6);
+pub const __FLT_DECIMAL_DIG__ = @as(c_int, 9);
+pub const __FLT_EPSILON__ = @as(f32, 1.19209290e-7);
+pub const __FLT_HAS_INFINITY__ = "";
+pub const __FLT_HAS_QUIET_NAN__ = "";
+pub const __FLT_MANT_DIG__ = @as(c_int, 24);
+pub const __FLT_MAX_10_EXP__ = @as(c_int, 38);
+pub const __FLT_MAX_EXP__ = @as(c_int, 128);
+pub const __FLT_MAX__ = @as(f32, 3.40282347e+38);
+pub const __FLT_MIN_10_EXP__ = -@as(c_int, 37);
+pub const __FLT_MIN_EXP__ = -@as(c_int, 125);
+pub const __FLT_MIN__ = @as(f32, 1.17549435e-38);
+pub const __DBL_DENORM_MIN__ = @as(f64, 4.9406564584124654e-324);
+pub const __DBL_HAS_DENORM__ = "";
+pub const __DBL_DIG__ = @as(c_int, 15);
+pub const __DBL_DECIMAL_DIG__ = @as(c_int, 17);
+pub const __DBL_EPSILON__ = @as(f64, 2.2204460492503131e-16);
+pub const __DBL_HAS_INFINITY__ = "";
+pub const __DBL_HAS_QUIET_NAN__ = "";
+pub const __DBL_MANT_DIG__ = @as(c_int, 53);
+pub const __DBL_MAX_10_EXP__ = @as(c_int, 308);
+pub const __DBL_MAX_EXP__ = @as(c_int, 1024);
+pub const __DBL_MAX__ = @as(f64, 1.7976931348623157e+308);
+pub const __DBL_MIN_10_EXP__ = -@as(c_int, 307);
+pub const __DBL_MIN_EXP__ = -@as(c_int, 1021);
+pub const __DBL_MIN__ = @as(f64, 2.2250738585072014e-308);
+pub const __LDBL_DENORM_MIN__ = @as(c_longdouble, 3.64519953188247460253e-4951);
+pub const __LDBL_HAS_DENORM__ = "";
+pub const __LDBL_DIG__ = @as(c_int, 18);
+pub const __LDBL_DECIMAL_DIG__ = @as(c_int, 21);
+pub const __LDBL_EPSILON__ = @as(c_longdouble, 1.08420217248550443401e-19);
+pub const __LDBL_HAS_INFINITY__ = "";
+pub const __LDBL_HAS_QUIET_NAN__ = "";
+pub const __LDBL_MANT_DIG__ = @as(c_int, 64);
+pub const __LDBL_MAX_10_EXP__ = @as(c_int, 4932);
+pub const __LDBL_MAX_EXP__ = @as(c_int, 16384);
+pub const __LDBL_MAX__ = @as(c_longdouble, 1.18973149535723176502e+4932);
+pub const __LDBL_MIN_10_EXP__ = -@as(c_int, 4931);
+pub const __LDBL_MIN_EXP__ = -@as(c_int, 16381);
+pub const __LDBL_MIN__ = @as(c_longdouble, 3.36210314311209350626e-4932);
+pub const __FLT_EVAL_METHOD__ = @as(c_int, 0);
+pub const __FLT_RADIX__ = @as(c_int, 2);
+pub const __DECIMAL_DIG__ = __LDBL_DECIMAL_DIG__;
+pub const AnyCalendarKind_H = "";
+pub const TEMPORALZ_STDIO_H = "";
+pub const EOF = -@as(c_int, 1);
+pub const TEMPORALZ_STDINT_H = "";
+pub const TEMPORALZ_STDDEF_H = "";
+pub const NULL = __helpers.cast(?*anyopaque, @as(c_int, 0));
+pub const TEMPORALZ_STDBOOL_H = "";
+pub const @"true" = @as(c_int, 1);
+pub const @"false" = @as(c_int, 0);
+pub const DIPLOMAT_RUNTIME_C_H = "";
+pub const TEMPORALZ_ASSERT_H = "";
+pub const static_assert = @compileError("unable to translate C expr: unexpected token '_Static_assert'");
+// src/libc/assert.h:5:9
+pub inline fn assert(expr: anytype) anyopaque {
+    _ = &expr;
+    return __helpers.cast(anyopaque, @as(c_int, 0));
+}
+pub const AnyCalendarKind_D_H = "";
+pub const Calendar_H = "";
+pub const TemporalError_D_H = "";
+pub const ErrorKind_D_H = "";
+pub const Calendar_D_H = "";
+pub const Duration_H = "";
+pub const PartialDuration_D_H = "";
+pub const Provider_D_H = "";
+pub const RelativeTo_D_H = "";
+pub const PlainDate_D_H = "";
+pub const ZonedDateTime_D_H = "";
+pub const RoundingOptions_D_H = "";
+pub const RoundingMode_D_H = "";
+pub const Unit_D_H = "";
+pub const Sign_D_H = "";
+pub const ToStringRoundingOptions_D_H = "";
+pub const Precision_D_H = "";
+pub const Duration_D_H = "";
+pub const ErrorKind_H = "";
+pub const I128Nanoseconds_H = "";
+pub const I128Nanoseconds_D_H = "";
+pub const Instant_H = "";
+pub const DifferenceSettings_D_H = "";
+pub const TimeZone_D_H = "";
+pub const Instant_D_H = "";
+pub const OwnedRelativeTo_H = "";
+pub const OwnedRelativeTo_D_H = "";
+pub const ParsedDate_H = "";
+pub const ParsedDate_D_H = "";
+pub const ParsedDateTime_H = "";
+pub const ParsedDateTime_D_H = "";
+pub const ParsedZonedDateTime_H = "";
+pub const ParsedZonedDateTime_D_H = "";
+pub const PlainDate_H = "";
+pub const ArithmeticOverflow_D_H = "";
+pub const DisplayCalendar_D_H = "";
+pub const PartialDate_D_H = "";
+pub const PlainDateTime_D_H = "";
+pub const PlainMonthDay_D_H = "";
+pub const PlainTime_D_H = "";
+pub const PlainYearMonth_D_H = "";
+pub const PlainDateTime_H = "";
+pub const Disambiguation_D_H = "";
+pub const PartialDateTime_D_H = "";
+pub const PartialTime_D_H = "";
+pub const PlainMonthDay_H = "";
+pub const PlainTime_H = "";
+pub const PlainYearMonth_H = "";
+pub const RelativeTo_H = "";
+pub const TimeZone_H = "";
+pub const ZonedDateTime_H = "";
+pub const DisplayOffset_D_H = "";
+pub const DisplayTimeZone_D_H = "";
+pub const OffsetDisambiguation_D_H = "";
+pub const PartialZonedDateTime_D_H = "";
+pub const TransitionDirection_D_H = "";

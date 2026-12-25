@@ -159,12 +159,13 @@ jobs:
       - name: Setup Zig
         uses: mlugg/setup-zig@v2
         with:
-          version: 0.18.0-dev.1708+99ab0934a
+          version: 0.18.0-dev.2015+515fccac4
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.rust-target }}
+          components: rust-src
 
       - name: Install cross-compilers
         if: matrix.cross-packages != ''
@@ -173,6 +174,13 @@ jobs:
           sudo apt-get install -y ${{ matrix.cross-packages }}
 
       - name: Build Package
+        env:
+          # Rebuild Rust's std without its default features: that drops the backtrace
+          # printer, ~250 KB in every native app. RUSTC_BOOTSTRAP allows the unstable
+          # build-std setting on the stable toolchain.
+          RUSTC_BOOTSTRAP: 1
+          CARGO_UNSTABLE_BUILD_STD: std,panic_abort
+          CARGO_UNSTABLE_BUILD_STD_FEATURES: ""
         run: |
           if [ -n "${{ matrix.cargo-linker-env }}" ]; then
             export "${{ matrix.cargo-linker-env }}=${{ matrix.cargo-linker }}"

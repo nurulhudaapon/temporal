@@ -3,10 +3,10 @@
     .version = "0.2.4",
     .fingerprint = 0xded01f16f20c2a64,
     .dependencies = .{
-        .temporal_rs = .{
-            .url = "git+https://github.com/boa-dev/temporal?ref=main#acf6a5c86a1cb5dfc78748d71f86d29c648fb83e",
-            .hash = "temporal_rs-0.2.6-__8AAEa-AQDuqwveKPzL8QWFcQ6N56O9RNuNmY6aJrE6",
-            .version = "0.2.6",
+        .temporal = .{
+            .url = "git+https://github.com/boa-dev/temporal?ref=v1.0.0#38c24acc9ced1665e89d671f3de2c7aeecff0061",
+            .hash = "temporal-1.0.0-__8AADK_AQDw0k_VRgbzUgo3NarQ89c0rsl2_KN8bu9M",
+            .version = "1.0.0",
             // Only the C headers, for `zig build bindings`.
             .lazy = true,
             .paths = .{
@@ -22,8 +22,8 @@
             .lazy = true,
         },
         .translate_c = .{
-            .url = "git+https://codeberg.org/ziglang/translate-c#5a430f45aab7827ee70e6b521973e10a5587e2dd",
-            .hash = "translate_c-3.0.0-dev.4-Q_BUWhNrBwAOLAJCrS9NcYuoWH5OOwXPrc-KSyC4uYEZ",
+            .url = "git+https://codeberg.org/ziglang/translate-c#97e75c54c6a70c7edd0f80ed138c7501f7e6bfdb",
+            .hash = "translate_c-3.0.0-dev.5-Q_BUWrNrBwAUdJRx9GiviM-EpTLd5J3WfRCBdKTnevvD",
             // Only for `zig build bindings`.
             .lazy = true,
         },

@@ -405,7 +405,7 @@ pub inline fn extractResult(result: anytype) TemporalError!Success(@TypeOf(resul
             c.ErrorKind_Type => TemporalError.TypeError,
             c.ErrorKind_Range => TemporalError.RangeError,
             c.ErrorKind_Syntax => TemporalError.SyntaxError,
-            c.ErrorKind_Assert => @panic("temporal_rs assertion failed"),
+            c.ErrorKind_Assert => @panic("temporal assertion failed"),
             else => TemporalError.Unknown,
         };
     }

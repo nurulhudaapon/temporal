@@ -4,7 +4,7 @@
 
 A Zig library for working with temporal types based on the [Temporal Standard](https://tc39.es/proposal-temporal/).
 
-Temporalz provides Zig bindings to the Rust-based [temporal_rs](https://github.com/boa-dev/temporal) library for handling dates, times, and durations with proper timezone support.
+Temporalz provides Zig bindings to the Rust-based [temporal](https://github.com/boa-dev/temporal) library for handling dates, times, and durations with proper timezone support.
 
 ## Installation
 
@@ -31,6 +31,14 @@ const temporalz = b.dependency("temporalz", .{
 const exe = b.addExecutable(.{...});
 
 exe.root_module.addImport("temporalz", temporalz.module("temporalz"));
+```
+
+#### WebAssembly size
+
+Avoid `exe.rdynamic = true` for wasm: it exports, and therefore keeps, every function in the library (about 800 KB). List your own exports instead, so unused parts are removed:
+
+```zig
+exe.root_module.export_symbol_names = &.{"my_function"};
 ```
 
 ## Checklist

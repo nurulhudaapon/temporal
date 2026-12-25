@@ -2,7 +2,7 @@
     .name = .temporalz,
     .version = "0.2.4",
     .fingerprint = 0xd8d79d59acc4faae,
-    .minimum_zig_version = "0.18.0-dev.1708+99ab0934a",
+    .minimum_zig_version = "0.18.0-dev.2015+515fccac4",
     .dependencies = .{
         .libtemporal = .{
             .path = "lib",

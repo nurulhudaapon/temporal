@@ -16,3 +16,7 @@
 #include "RelativeTo.h"
 #include "TimeZone.h"
 #include "ZonedDateTime.h"
+
+// Function-like macros translate-c cannot translate; it would emit their absolute path instead.
+#undef MAKE_SLICES
+#undef MAKE_SLICES_AND_OPTIONS

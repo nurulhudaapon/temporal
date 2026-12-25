@@ -23,8 +23,11 @@ pub fn build(b: *std.Build) void {
         }),
     });
     exe.root_module.addImport("Temporal", temporalz.module("Temporal"));
-    exe.rdynamic = is_freestanding;
-    if (is_freestanding) exe.entry = .disabled;
+    if (is_freestanding) {
+        exe.entry = .disabled;
+        // Not `rdynamic`: that would also export, and so keep, all of libtemporal.
+        exe.root_module.export_symbol_names = &.{"_start"};
+    }
     b.installArtifact(exe);
 
     const run_step = b.step("run", "Run the app");

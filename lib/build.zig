@@ -34,6 +34,9 @@ pub fn build(b: *std.Build) !void {
         .link_libc = !is_wasm_no_libc,
     });
 
+    // Imported by the generated `src/lib.zig`.
+    mod.addAnonymousImport("helpers", .{ .root_source_file = b.path("src/libc/helpers.zig") });
+    mod.addAnonymousImport("c_builtins", .{ .root_source_file = b.path("src/libc/builtins.zig") });
 
     // --- Rust Misc Deps --- //
     if (target.result.os.tag == .windows) {
@@ -123,41 +126,35 @@ pub fn build(b: *std.Build) !void {
     b.getInstallStep().dependOn(&install_lib.step);
 }
 
-/// Translates `src/lib.h` with translate-c and writes the trimmed result to
-/// `src/lib.zig`. `translate_c` and `temporal_rs` are lazy and tied to `step`, so
-/// they are only fetched when `zig build bindings` actually runs.
+/// Translates `src/lib.h` with translate-c and writes the result to `src/lib.zig`,
+/// along with the two support files it imports. They are committed so that users
+/// of this package need neither translate-c nor the C headers: `translate_c` and
+/// `temporal` are lazy and only fetched when `zig build bindings` actually runs.
 fn addBindingsGeneration(b: *std.Build, step: *std.Build.Step) void {
-    const temporal_rs = b.dependencyStep(step, "temporal_rs", .{});
+    const temporal = b.dependencyStep(step, "temporal", .{});
     const translate_c = b.dependencyStep(step, "translate_c", .{});
-    if (temporal_rs == null or translate_c == null) return;
+    if (temporal == null or translate_c == null) return;
     // Only reached once `translate_c` is fetched, so this marks nothing as needed.
     const Translator = (lazyImport(b, "translate_c") orelse return).Translator;
 
-    // The C headers only include the libc headers in `src/libc`, so the output
-    // is the same for every target: translate for the host.
     const translated: Translator = .init(b, translate_c.?, .{
         .name = "lib",
         .c_source_file = b.path("src/lib.h"),
-        .target = b.graph.host,
+        // The C headers only include the libc headers in `src/libc`, so the bindings
+        // work for every target. This is fixed because the output also contains the
+        // target's predefined macros, which would otherwise depend on the host.
+        .target = b.resolveTargetQuery(.{ .cpu_arch = .x86_64, .os_tag = .linux, .abi = .musl }),
         .optimize = null,
         .link_libc = false,
         .default_init = true,
     });
-    translated.addIncludePath(temporal_rs.?.path("crates/temporal_capi/bindings/c"));
+    translated.addIncludePath(temporal.?.path("crates/temporal_capi/bindings/c"));
     translated.addIncludePath(b.path("src/libc"));
 
-    const trim = b.addRunArtifact(b.addExecutable(.{
-        .name = "trim_bindings",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("tools/trim_bindings.zig"),
-            .target = b.graph.host,
-        }),
-    }));
-    trim.addFileArg(translated.output_file);
-    const trimmed = trim.addOutputFileArg("lib.zig");
-
     const update = b.addUpdateSourceFiles();
-    update.addCopyFileToSource(trimmed, "src/lib.zig");
+    update.addCopyFileToSource(translated.output_file, "src/lib.zig");
+    update.addCopyFileToSource(translate_c.?.path("lib/helpers.zig"), "src/libc/helpers.zig");
+    update.addCopyFileToSource(translate_c.?.path("lib/c_builtins.zig"), "src/libc/builtins.zig");
     step.dependOn(&update.step);
 }
 
@@ -202,7 +199,7 @@ fn addPrebuiltDependencyFetches(b: *std.Build, parent: *std.Build.Step) void {
     }
 }
 
-/// Like `b.lazyImport(@This(), dep_name)`. In Zig 0.18.0-dev.1708 that returns
+/// Like `b.lazyImport(@This(), dep_name)`. As of Zig 0.18.0-dev.2015 that returns
 /// the asking package's own build.zig (not the dependency's) whenever this
 /// package is itself a dependency, so look the dependency's hash up here.
 inline fn lazyImport(b: *std.Build, comptime dep_name: []const u8) ?type {

@@ -19,3 +19,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+Third-party code in this repository, also under the MIT License (same terms as
+above):
+
+- translate-c (https://codeberg.org/ziglang/translate-c)
+  Copyright (c) Zig contributors
+  Files: lib/src/libc/helpers.zig, lib/src/libc/builtins.zig
+
+- temporal (https://github.com/boa-dev/temporal)
+  Copyright (c) 2024 Boa
+  Files: lib/src/lib.zig (generated from its C headers), parts of src/abi.zig
