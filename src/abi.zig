@@ -133,6 +133,28 @@ pub fn stringChild(comptime T: type) ?type {
     return if (Child == u8 or Child == u16) Child else null;
 }
 
+/// Name of the first field of struct `T` that `Fields` does not have, if any.
+fn unknownField(comptime Fields: type, comptime T: type) ?[]const u8 {
+    for (@typeInfo(T).@"struct".field_names) |name| {
+        if (!@hasField(Fields, name)) return name;
+    }
+    return null;
+}
+
+/// Compile error if struct `T` has a field that `Fields` does not, so that a misspelled
+/// field passed to `from()` is reported instead of silently ignored.
+pub fn checkFields(comptime Fields: type, comptime T: type) void {
+    comptime if (unknownField(Fields, T)) |name| {
+        @compileError("from() does not accept a field named '" ++ name ++ "'; see " ++ @typeName(Fields));
+    };
+}
+
+test unknownField {
+    const Fields = struct { year: ?i32 = null, month: ?u8 = null };
+    try std.testing.expectEqual(null, comptime unknownField(Fields, @TypeOf(.{ .year = 2024 })));
+    try std.testing.expectEqualStrings("yaer", comptime unknownField(Fields, @TypeOf(.{ .month = 1, .yaer = 2024 })).?);
+}
+
 /// Parse the optional `calendar` identifier field; defaults to ISO 8601.
 pub fn calendarField(fields: anytype) !c.AnyCalendarKind {
     const id = stringField(fields, "calendar") orelse return c.AnyCalendarKind_Iso;

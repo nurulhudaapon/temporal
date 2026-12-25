@@ -207,7 +207,7 @@ pub fn epochNanoseconds(self: Instant) i128 {
     return abi.fromI128Nanoseconds(abi.c.temporal_Instant_epoch_nanoseconds(self.inner));
 }
 
-/// Throws an error; valueOf() is not supported for Instant.
+/// Always returns `error.ValueError`; use `compare()` or `equals()` instead.
 ///
 /// See: [Temporal.Instant.valueOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/valueOf)
 pub fn valueOf(self: Instant) !void {

@@ -21,12 +21,7 @@ pub const DifferenceSettings = t.DifferenceSettings;
 pub const RoundOptions = t.RoundingOptions;
 
 // Type definitions for API compatibility
-pub const CalendarDisplay = enum {
-    auto,
-    always,
-    never,
-    critical,
-};
+pub const CalendarDisplay = t.CalendarDisplay;
 
 pub const ToStringOptions = struct {
     calendar_display: ?CalendarDisplay = null,
@@ -86,14 +81,16 @@ pub fn init(year_val: i32, month_val: u8, calendar: ?[]const u8) !PlainYearMonth
     ));
 }
 
-/// Creates a PlainYearMonth from a string (UTF-8 or UTF-16) or a set of fields
+/// Creates a PlainYearMonth from another PlainYearMonth, a string (UTF-8 or UTF-16), or a set of fields
 /// (`Fields` or an anonymous struct literal with the same field names).
 ///
 /// See: [Temporal.PlainYearMonth.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/from)
 pub fn from(info: anytype) !PlainYearMonth {
     const T = @TypeOf(info);
+    if (T == PlainYearMonth) return info.clone();
     if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
-    if (@typeInfo(T) != .@"struct") @compileError("from() expects a string or fields struct");
+    if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainYearMonth, string, or fields struct");
+    abi.checkFields(Fields, T);
 
     return wrapPlainYearMonth(abi.c.temporal_PlainYearMonth_from_partial(try abi.toPartialDate(info), abi.overflowField(info)));
 }
@@ -178,7 +175,7 @@ pub fn since(self: PlainYearMonth, other: PlainYearMonth, options: DifferenceSet
 pub fn calendarId(self: PlainYearMonth, allocator: std.mem.Allocator) ![]u8 {
     const calendar_ptr = abi.c.temporal_PlainYearMonth_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
-    return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
+    return try allocator.dupe(u8, abi.fromDiplomatStringView(cal_id_view));
 }
 
 /// Returns the year of this year-month relative to the calendar's epoch.
@@ -334,7 +331,7 @@ pub fn toLocaleString(self: PlainYearMonth, allocator: std.mem.Allocator) ![]u8 
     return toString(self, allocator);
 }
 
-/// Throws a TypeError, as PlainYearMonth objects cannot be converted to primitive values.
+/// Always returns `error.ValueError`; use `compare()` or `equals()` instead.
 ///
 /// See: [Temporal.PlainYearMonth.valueOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/valueOf)
 pub fn valueOf(self: PlainYearMonth) !void {
@@ -660,4 +657,13 @@ test toStringWithOptions {
     const always = try ym.toStringWithOptions(gpa, .{ .calendar_display = .always });
     defer gpa.free(always);
     try std.testing.expectEqualStrings("2024-03-01[u-ca=iso8601]", always);
+}
+
+test "from PlainYearMonth" {
+    const original = try PlainYearMonth.from("2024-03");
+    defer original.deinit();
+    const copy = try PlainYearMonth.from(original);
+    defer copy.deinit();
+    try std.testing.expect(original.inner != copy.inner);
+    try std.testing.expect(original.equals(copy));
 }

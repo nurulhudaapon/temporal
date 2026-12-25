@@ -14,12 +14,7 @@ const PlainMonthDay = @This();
 inner: *abi.c.PlainMonthDay,
 
 // Type definitions for API compatibility
-pub const CalendarDisplay = enum {
-    auto,
-    always,
-    never,
-    critical,
-};
+pub const CalendarDisplay = t.CalendarDisplay;
 
 pub const ToStringOptions = struct {
     calendar_display: ?CalendarDisplay = null,
@@ -80,14 +75,16 @@ pub fn init(month_val: u8, day_val: u8, calendar: ?[]const u8) !PlainMonthDay {
     ));
 }
 
-/// Creates a PlainMonthDay from a string (UTF-8 or UTF-16) or a set of fields
+/// Creates a PlainMonthDay from another PlainMonthDay, a string (UTF-8 or UTF-16), or a set of fields
 /// (`Fields` or an anonymous struct literal with the same field names).
 ///
 /// See: [Temporal.PlainMonthDay.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/from)
 pub fn from(info: anytype) !PlainMonthDay {
     const T = @TypeOf(info);
+    if (T == PlainMonthDay) return info.clone();
     if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
-    if (@typeInfo(T) != .@"struct") @compileError("from() expects a string or fields struct");
+    if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainMonthDay, string, or fields struct");
+    abi.checkFields(Fields, T);
 
     return wrapPlainMonthDay(abi.c.temporal_PlainMonthDay_from_partial(try abi.toPartialDate(info), abi.overflowField(info)));
 }
@@ -117,7 +114,7 @@ pub fn equals(self: PlainMonthDay, other: PlainMonthDay) bool {
 pub fn calendarId(self: PlainMonthDay, allocator: std.mem.Allocator) ![]u8 {
     const calendar_ptr = abi.c.temporal_PlainMonthDay_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
-    return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
+    return try allocator.dupe(u8, abi.fromDiplomatStringView(cal_id_view));
 }
 
 /// Returns the 1-based day index in the month of this date.
@@ -223,7 +220,7 @@ pub fn toLocaleString(self: PlainMonthDay, allocator: std.mem.Allocator) ![]u8 {
     return toString(self, allocator);
 }
 
-/// Throws an error; valueOf() is not supported for PlainMonthDay.
+/// Always returns `error.ValueError`; use `equals()` instead.
 ///
 /// See: [Temporal.PlainMonthDay.valueOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/valueOf)
 pub fn valueOf(self: PlainMonthDay) !void {
@@ -403,4 +400,13 @@ test toStringWithOptions {
     const always = try md.toStringWithOptions(gpa, .{ .calendar_display = .always });
     defer gpa.free(always);
     try std.testing.expectEqualStrings("1972-12-25[u-ca=iso8601]", always);
+}
+
+test "from PlainMonthDay" {
+    const original = try PlainMonthDay.from("12-25");
+    defer original.deinit();
+    const copy = try PlainMonthDay.from(original);
+    defer copy.deinit();
+    try std.testing.expect(original.inner != copy.inner);
+    try std.testing.expect(original.equals(copy));
 }

@@ -471,7 +471,6 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
     const dur_init = try Temporal.Duration.init(0, 1, 0, 2, 3, 4, 5, 6, 7, 8);
     const dur_from_partial = try Temporal.Duration.from(Temporal.Duration.PartialDuration{ .minutes = 90 });
     const dur_compare = try dur.compare(dur2, .{});
-    const dur_locale_supported = dur.toLocaleString(allocator) != error.TemporalNotImplemented;
     std.log.info(
         \\Duration Coverage
         \\ - init: {s}
@@ -481,7 +480,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - blank: {}
         \\ - microseconds: {d}
         \\ - toJson(): {s}
-        \\ - toLocaleString supported: {}
+        \\ - toLocaleString(): {s}
         \\
         \\
     , .{
@@ -492,7 +491,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         dur.blank(),
         dur.microseconds(),
         try dur.toJson(allocator),
-        dur_locale_supported,
+        try dur.toLocaleString(allocator),
     });
 
     const instant_from_ms = try Temporal.Instant.fromEpochMilliseconds(1_704_067_200_000);
@@ -546,8 +545,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
     const date_md = try date.toPlainMonthDay();
     const date_ym = try date.toPlainYearMonth();
     const date_zdt = try date.toZonedDateTime(.{ .time_zone = "UTC", .plain_time = tm });
-    const date_locale_supported = date.toLocaleString(allocator) != error.TemporalNotImplemented;
-    const date_valueof_supported = date.valueOf() != error.TemporalValueOfNotSupported;
+    const date_valueof_supported = date.valueOf() != error.ValueError;
     const date_with_coverage = try date.with(.{ .year = 2025, .month = 3, .day = 4 });
     std.log.info(
         \\PlainDate Coverage
@@ -565,7 +563,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - toPlainYearMonth: {s}
         \\ - toZonedDateTime: {s}
         \\ - toJson(): {s}
-        \\ - toLocaleString supported: {}
+        \\ - toLocaleString(): {s}
         \\ - valueOf supported: {}
         \\ - with year/month/day: {s}
         \\
@@ -591,7 +589,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         try date_ym.toString(allocator),
         try date_zdt.toString(allocator, .{}),
         try date.toJson(allocator),
-        date_locale_supported,
+        try date.toLocaleString(allocator),
         date_valueof_supported,
         try date_with_coverage.toString(allocator, .{}),
     });
@@ -600,7 +598,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
     const dt_from = try Temporal.PlainDateTime.from("2024-02-02T13:45:30.123456789", .{});
     const dt_plain_time = try dt.toPlainTime();
     const dt_zdt = try dt.toZonedDateTime(.{ .time_zone = "UTC" });
-    const dt_valueof_supported = dt.valueOf() != error.ComparisonNotSupported;
+    const dt_valueof_supported = dt.valueOf() != error.ValueError;
     std.log.info(
         \\PlainDateTime Coverage
         \\ - calInit: {s}
@@ -644,7 +642,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         try dt_plain_time.toString(allocator),
         try dt_zdt.toString(allocator, .{}),
         try dt.toJson(allocator),
-        dt.toLocaleString(allocator),
+        try dt.toLocaleString(allocator),
         dt_valueof_supported,
     });
 
@@ -742,8 +740,8 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
     const zdt_plain_date = try zdt.toPlainDate();
     const zdt_plain_datetime = try zdt.toPlainDateTime();
     const zdt_plain_time = try zdt.toPlainTime();
-    const zdt_valueof_supported = zdt.valueOf() != error.ValueOfNotSupported;
-    const zdt_with_coverage = try zdt.with(allocator, .{ .year = 2025 });
+    const zdt_valueof_supported = zdt.valueOf() != error.ValueError;
+    const zdt_with_coverage = try zdt.with(.{ .year = 2025 });
     defer zdt_with_coverage.deinit();
     const zdt_clone = zdt.clone();
     defer zdt_clone.deinit();

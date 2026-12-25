@@ -31,12 +31,7 @@ pub const RoundOptions = t.RoundingOptions;
 pub const TimeZone = t.TimeZone;
 
 /// Disambiguation options for resolving ambiguous local times (e.g., during DST transitions).
-pub const Disambiguation = enum {
-    compatible,
-    earlier,
-    later,
-    reject,
-};
+pub const Disambiguation = t.Disambiguation;
 
 /// Options for resolving offset ambiguity when parsing ZonedDateTime from a string.
 pub const OffsetDisambiguation = enum {
@@ -47,12 +42,7 @@ pub const OffsetDisambiguation = enum {
 };
 
 /// Controls how the calendar is displayed in string output.
-pub const CalendarDisplay = enum {
-    auto,
-    always,
-    never,
-    critical,
-};
+pub const CalendarDisplay = t.CalendarDisplay;
 
 /// Controls how the offset is displayed in string output.
 pub const DisplayOffset = enum {
@@ -171,6 +161,7 @@ pub fn from(info: anytype, time_zone: ?TimeZone, disambiguation: Disambiguation,
             abi.c.temporal_ZonedDateTime_from_utf16(abi.toDiplomatString16View(info), disambiguation_arg, offset_arg));
     }
     if (@typeInfo(T) != .@"struct") @compileError("from() expects a ZonedDateTime, string, or fields struct");
+    abi.checkFields(Fields, T);
 
     var partial = abi.toPartialZonedDateTime(info);
     partial.date.calendar = try abi.calendarField(info);
@@ -343,23 +334,20 @@ pub fn until(self: ZonedDateTime, other: ZonedDateTime, settings: DifferenceSett
     return .{ .inner = ptr.? };
 }
 
-/// Throws an error; valueOf() is not supported for ZonedDateTime.
+/// Always returns `error.ValueError`; use `compare()` or `equals()` instead.
 ///
 /// See: [Temporal.ZonedDateTime.valueOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/valueOf)
 pub fn valueOf(_: ZonedDateTime) !void {
-    return error.ValueOfNotSupported;
+    return error.ValueError;
 }
 
 /// Returns a new ZonedDateTime with some fields replaced by new values.
 /// See [MDN Temporal.ZonedDateTime.prototype.with()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/with)
-pub fn with(self: ZonedDateTime, allocator: std.mem.Allocator, fields: anytype) !ZonedDateTime {
-    _ = allocator;
+pub fn with(self: ZonedDateTime, fields: WithOptions) !ZonedDateTime {
     const partial = abi.toPartialZonedDateTime(fields);
-    const disambiguation_val = abi.enumField(Disambiguation, fields, "disambiguation") orelse .compatible;
-    const offset_val = abi.enumField(OffsetDisambiguation, fields, "offset_disambiguation") orelse .prefer_offset;
-    const disambiguation = abi.toOption(abi.c.Disambiguation_option, abi.to.toDisambiguation(disambiguation_val));
-    const offset_option = abi.toOption(abi.c.OffsetDisambiguation_option, abi.to.toOffsetDisambiguation(offset_val));
-    const overflow = abi.toOverflowOption(abi.enumField(Overflow, fields, "overflow") orelse .constrain);
+    const disambiguation = abi.toOption(abi.c.Disambiguation_option, abi.to.toDisambiguation(fields.disambiguation orelse .compatible));
+    const offset_option = abi.toOption(abi.c.OffsetDisambiguation_option, abi.to.toOffsetDisambiguation(fields.offset_disambiguation orelse .prefer_offset));
+    const overflow = abi.toOverflowOption(fields.overflow orelse .constrain);
 
     return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_with(
         self.inner,
@@ -402,7 +390,7 @@ pub fn withTimeZone(self: ZonedDateTime, time_zone: TimeZone) !ZonedDateTime {
 pub fn calendarId(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
     const calendar_ptr = abi.c.temporal_ZonedDateTime_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
-    return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
+    return try allocator.dupe(u8, abi.fromDiplomatStringView(cal_id_view));
 }
 
 /// Returns the 1-based day index in the month of this date.
@@ -880,14 +868,14 @@ test valueOf {
     const tz = try TimeZone.init("UTC");
     const zdt = try fromEpochMilliseconds(1609459200000, tz);
     defer zdt.deinit();
-    try std.testing.expectError(error.ValueOfNotSupported, zdt.valueOf());
+    try std.testing.expectError(error.ValueError, zdt.valueOf());
 }
 
 test with {
     const zdt = try from("2021-01-01T12:00:00+00:00[UTC]", null, .compatible, .reject);
     defer zdt.deinit();
 
-    const result = try zdt.with(std.testing.allocator, .{ .year = 2022, .month = 2, .day = 3, .hour = 4 });
+    const result = try zdt.with(.{ .year = 2022, .month = 2, .day = 3, .hour = 4 });
     defer result.deinit();
 
     try std.testing.expectEqual(@as(i32, 2022), result.year());
@@ -1210,16 +1198,15 @@ test "from fields DST disambiguation" {
 test "with options" {
     const zdt = try ZonedDateTime.from("2024-01-31T12:00:00-05:00[America/New_York]", null, .compatible, .reject);
     defer zdt.deinit();
-    const gpa = std.testing.allocator;
 
-    const constrained = try zdt.with(gpa, .{ .month = 2 });
+    const constrained = try zdt.with(.{ .month = 2 });
     defer constrained.deinit();
     try std.testing.expectEqual(@as(u8, 29), constrained.day());
 
-    try std.testing.expectError(error.RangeError, zdt.with(gpa, .{ .month = 2, .overflow = .reject }));
+    try std.testing.expectError(error.RangeError, zdt.with(.{ .month = 2, .overflow = .reject }));
 
     // Moving into the spring-forward gap honours `disambiguation`.
-    try std.testing.expectError(error.RangeError, zdt.with(gpa, .{ .month = 3, .day = 10, .hour = 2, .minute = 30, .disambiguation = .reject }));
+    try std.testing.expectError(error.RangeError, zdt.with(.{ .month = 3, .day = 10, .hour = 2, .minute = 30, .disambiguation = .reject }));
 }
 
 test addWithOptions {

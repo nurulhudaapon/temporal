@@ -51,20 +51,11 @@ pub const Fields = struct {
 /// Options for `toString()` method.
 pub const ToStringOptions = struct {
     /// Controls how the calendar is displayed in the string output.
-    calendar_id: ?CalendarDisplay = null,
+    calendar_display: ?CalendarDisplay = null,
 };
 
 /// Controls how the calendar is displayed in string output.
-pub const CalendarDisplay = enum {
-    /// Display calendar only if not ISO.
-    auto,
-    /// Always display calendar.
-    always,
-    /// Never display calendar.
-    never,
-    /// Display calendar as a critical flag.
-    critical,
-};
+pub const CalendarDisplay = t.CalendarDisplay;
 
 /// Options for `toZonedDateTime()` method.
 pub const ToZonedDateTimeOptions = struct {
@@ -130,6 +121,7 @@ pub fn from(info: anytype) !PlainDate {
     if (T == PlainDate) return info.clone();
     if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
     if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainDate, string, or fields struct");
+    abi.checkFields(Fields, T);
 
     return fromFields(info);
 }
@@ -250,13 +242,7 @@ pub fn toString(self: PlainDate, allocator: std.mem.Allocator, options: ToString
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    const display_cal: abi.c.DisplayCalendar = if (options.calendar_id) |cal| switch (cal) {
-        .auto => @intCast(abi.c.DisplayCalendar_Auto),
-        .always => @intCast(abi.c.DisplayCalendar_Always),
-        .never => @intCast(abi.c.DisplayCalendar_Never),
-        .critical => @intCast(abi.c.DisplayCalendar_Critical),
-    } else @intCast(abi.c.DisplayCalendar_Auto);
-
+    const display_cal = abi.to.calendarDisplay(options.calendar_display orelse .auto);
     abi.c.temporal_PlainDate_to_ixdtf_string(self.inner, display_cal, &write.inner);
     return try write.toOwnedSlice();
 }
@@ -266,17 +252,15 @@ pub fn toJson(self: PlainDate, allocator: std.mem.Allocator) ![]u8 {
     return self.toString(allocator, .{});
 }
 
-/// Not implemented. Throws TemporalNotImplemented error.
+/// Returns a string representation of this date. Locales are not supported yet, so this is the same as `toString()`.
 pub fn toLocaleString(self: PlainDate, allocator: std.mem.Allocator) ![]u8 {
-    _ = self;
-    _ = allocator;
-    return error.TemporalNotImplemented;
+    return self.toString(allocator, .{});
 }
 
-/// Not supported. Throws TemporalValueOfNotSupported error.
+/// Not supported. Returns `error.ValueError`.
 pub fn valueOf(self: PlainDate) !void {
     _ = self;
-    return error.TemporalValueOfNotSupported;
+    return error.ValueError;
 }
 
 /// Returns the day of the month (1-31).
@@ -342,7 +326,7 @@ pub fn inLeapYear(self: PlainDate) bool {
 pub fn calendarId(self: PlainDate, allocator: std.mem.Allocator) ![]u8 {
     const calendar_ptr = abi.c.temporal_PlainDate_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
-    return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
+    return try allocator.dupe(u8, abi.fromDiplomatStringView(cal_id_view));
 }
 
 /// Returns the era for this date, if any.
@@ -540,7 +524,9 @@ test toLocaleString {
     defer date.deinit();
 
     const allocator = std.testing.allocator;
-    try std.testing.expectError(error.TemporalNotImplemented, date.toLocaleString(allocator));
+    const str = try date.toLocaleString(allocator);
+    defer allocator.free(str);
+    try std.testing.expectEqualStrings("2024-03-15", str);
 }
 
 test toPlainDateTime {
@@ -609,7 +595,7 @@ test calInit {
 test valueOf {
     const date = try PlainDate.init(2024, 3, 15);
     defer date.deinit();
-    try std.testing.expectError(error.TemporalValueOfNotSupported, date.valueOf());
+    try std.testing.expectError(error.ValueError, date.valueOf());
 }
 
 test day {

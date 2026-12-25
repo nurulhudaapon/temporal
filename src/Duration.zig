@@ -317,13 +317,11 @@ pub fn toJson(self: Duration, allocator: std.mem.Allocator) ![]u8 {
 }
 
 /// Returns a string with a language-sensitive representation of this duration.
-/// Not implemented.
+/// Locales are not supported yet, so this is the same as `toString()`.
 ///
 /// See: [Temporal.Duration.toLocaleString](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/toLocaleString)
 pub fn toLocaleString(self: Duration, allocator: std.mem.Allocator) ![]u8 {
-    _ = self;
-    _ = allocator;
-    return error.TemporalNotImplemented;
+    return self.toString(allocator, .{});
 }
 
 /// Returns a new Duration with some fields replaced by new values.
@@ -344,7 +342,7 @@ pub fn with(self: Duration, fields: PartialDuration) !Duration {
     });
 }
 
-/// Throws an error; valueOf() is not supported for Duration.
+/// Always returns `error.ValueError`; use `compare()` instead.
 ///
 /// See: [Temporal.Duration.valueOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/valueOf)
 pub fn valueOf(self: Duration) !void {
@@ -705,7 +703,11 @@ test toLocaleString {
     const dur = try Duration.from("P1Y2M3DT4H5M6S");
     defer dur.deinit();
 
-    try std.testing.expectError(error.TemporalNotImplemented, dur.toLocaleString(std.testing.allocator));
+    const expected = try dur.toString(std.testing.allocator, .{});
+    defer std.testing.allocator.free(expected);
+    const str = try dur.toLocaleString(std.testing.allocator);
+    defer std.testing.allocator.free(str);
+    try std.testing.expectEqualStrings(expected, str);
 }
 
 test with {

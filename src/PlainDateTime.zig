@@ -29,16 +29,7 @@ pub const DifferenceSettings = t.DifferenceSettings;
 pub const RoundOptions = t.RoundingOptions;
 
 /// Controls how the calendar is displayed in string output.
-pub const CalendarDisplay = enum {
-    /// Display calendar only if not ISO.
-    auto,
-    /// Always display calendar.
-    always,
-    /// Never display calendar.
-    never,
-    /// Display calendar as a critical flag.
-    critical,
-};
+pub const CalendarDisplay = t.CalendarDisplay;
 
 /// Options for `toString()` method.
 pub const ToStringOptions = struct {
@@ -61,12 +52,7 @@ pub const ToZonedDateTimeOptions = struct {
 };
 
 /// Disambiguation options for resolving ambiguous local times (e.g., during DST transitions).
-pub const Disambiguation = enum {
-    compatible,
-    earlier,
-    later,
-    reject,
-};
+pub const Disambiguation = t.Disambiguation;
 
 /// Options for `with()` method.
 pub const WithOptions = struct {
@@ -211,6 +197,7 @@ pub fn from(info: anytype, opts: FromOptions) !PlainDateTime {
     if (T == PlainDate) return info.toPlainDateTime(null);
     if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
     if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainDateTime, PlainDate, string, or fields struct");
+    abi.checkFields(Fields, T);
 
     const partial = abi.c.PartialDateTime{
         .date = try abi.toPartialDate(info),
@@ -290,7 +277,7 @@ pub fn round(self: PlainDateTime, options: RoundOptions) !PlainDateTime {
 pub fn calendarId(self: PlainDateTime, allocator: std.mem.Allocator) ![]u8 {
     const calendar_ptr = abi.c.temporal_PlainDateTime_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
-    return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
+    return try allocator.dupe(u8, abi.fromDiplomatStringView(cal_id_view));
 }
 
 /// Returns the day of the month (1-31).
@@ -496,16 +483,15 @@ pub fn toJson(self: PlainDateTime, allocator: std.mem.Allocator) ![]u8 {
     return try self.toString(allocator, .{});
 }
 
-/// Returns a locale-specific string representation of the date-time.
-pub fn toLocaleString(self: PlainDateTime, allocator: std.mem.Allocator) []const u8 {
-    const s = self.toString(allocator, .{}) catch return "PlainDateTime.toLocaleString error";
-    return s;
+/// Returns a string representation of the date-time. Locales are not supported yet, so this is the same as `toString()`.
+pub fn toLocaleString(self: PlainDateTime, allocator: std.mem.Allocator) ![]u8 {
+    return self.toString(allocator, .{});
 }
 
-/// Not supported. Throws ComparisonNotSupported error.
+/// Not supported. Returns `error.ValueError`.
 pub fn valueOf(self: PlainDateTime) !void {
     _ = self;
-    return error.ComparisonNotSupported;
+    return error.ValueError;
 }
 
 /// Returns a clone of this PlainDateTime.
@@ -622,8 +608,7 @@ test toJson {
 
 test toLocaleString {
     const dt = try PlainDateTime.init(2024, 1, 15, 14, 30, 45, 0, 0, 0);
-    const s_const = dt.toLocaleString(std.testing.allocator);
-    const s = @constCast(s_const);
+    const s = try dt.toLocaleString(std.testing.allocator);
     defer std.testing.allocator.free(s);
     try std.testing.expect(std.mem.indexOf(u8, s, "2024-01-15") != null);
 }
@@ -834,7 +819,7 @@ test nanosecond {
 
 test valueOf {
     const dt = try PlainDateTime.init(2024, 1, 15, 14, 30, 45, 123, 456, 789);
-    try std.testing.expectError(error.ComparisonNotSupported, dt.valueOf());
+    try std.testing.expectError(error.ValueError, dt.valueOf());
 }
 
 test fromEpochMilliseconds {

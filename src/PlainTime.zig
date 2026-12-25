@@ -72,9 +72,10 @@ pub fn init(
 /// See: [Temporal.PlainTime.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/from)
 pub fn from(info: anytype) !PlainTime {
     const T = @TypeOf(info);
-    if (T == PlainTime) return .{ .inner = abi.c.temporal_PlainTime_clone(info.inner) orelse return abi.TemporalError.Generic };
+    if (T == PlainTime) return info.clone();
     if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
     if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainTime, string, or fields struct");
+    abi.checkFields(Fields, T);
 
     return wrapPlainTime(abi.c.temporal_PlainTime_from_partial(abi.toPartialTime(info), abi.overflowField(info)));
 }
@@ -243,7 +244,7 @@ pub fn toLocaleString(self: PlainTime, allocator: std.mem.Allocator) ![]u8 {
     return toString(self, allocator);
 }
 
-/// Throws an error; valueOf() is not supported for PlainTime.
+/// Always returns `error.ValueError`; use `compare()` or `equals()` instead.
 ///
 /// See: [Temporal.PlainTime.valueOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/valueOf)
 pub fn valueOf(self: PlainTime) !void {

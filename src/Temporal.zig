@@ -110,6 +110,26 @@ pub const Overflow = enum {
     reject,
 };
 
+/// Controls how the calendar annotation is shown in string output.
+pub const CalendarDisplay = enum {
+    /// Display calendar only if not ISO.
+    auto,
+    /// Always display calendar.
+    always,
+    /// Never display calendar.
+    never,
+    /// Display calendar as a critical flag.
+    critical,
+};
+
+/// How to resolve local times that are ambiguous or skipped (e.g., during DST transitions).
+pub const Disambiguation = enum {
+    compatible,
+    earlier,
+    later,
+    reject,
+};
+
 /// ## ArithmeticOptions
 /// Options for `addWithOptions()` / `subtractWithOptions()`.
 ///
