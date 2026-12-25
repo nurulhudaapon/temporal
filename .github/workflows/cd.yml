@@ -173,6 +173,32 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ${{ matrix.cross-packages }}
 
+      # dlltool names symbols after the output path it is given, which is inside Zig's
+      # randomly named cache directory. Run it from that directory with only the file
+      # name, so that a rebuild matches the hashes in lib/build.zig.zon.
+      - name: Make dlltool reproducible
+        if: matrix.cross-packages == 'mingw-w64'
+        run: |
+          mkdir -p "$RUNNER_TEMP/dlltool"
+          for arch in x86_64 i686; do
+            tool="$arch-w64-mingw32-dlltool"
+            cat > "$RUNNER_TEMP/dlltool/$tool" <<EOF
+          #!/usr/bin/env bash
+          set -euo pipefail
+          args=("\$@")
+          for ((i = 0; i + 1 < \${#args[@]}; i++)); do
+            if [ "\${args[i]}" = "-l" ]; then
+              out="\${args[i + 1]}"
+              cd "\$(dirname "\$out")"
+              args[i + 1]="\$(basename "\$out")"
+            fi
+          done
+          exec "$(command -v "$tool")" "\${args[@]}"
+          EOF
+            chmod +x "$RUNNER_TEMP/dlltool/$tool"
+          done
+          echo "$RUNNER_TEMP/dlltool" >> "$GITHUB_PATH"
+
       - name: Build Package
         env:
           # Rebuild Rust's std without its default features: that drops the backtrace
