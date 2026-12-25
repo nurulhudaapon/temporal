@@ -55,7 +55,7 @@ pub const ToStringOptions = struct {
 /// Options for `toZonedDateTime()` method.
 pub const ToZonedDateTimeOptions = struct {
     /// The time zone identifier (IANA string).
-    timeZone: []const u8,
+    time_zone: []const u8,
     /// Disambiguation option for ambiguous times.
     disambiguation: Disambiguation = .compatible,
 };
@@ -476,7 +476,7 @@ pub fn toPlainTime(self: PlainDateTime) !PlainTime {
 
 /// Returns a ZonedDateTime by combining this date-time with a time zone.
 pub fn toZonedDateTime(self: PlainDateTime, options: ToZonedDateTimeOptions) !ZonedDateTime {
-    const tz_view = abi.toDiplomatStringView(options.timeZone);
+    const tz_view = abi.toDiplomatStringView(options.time_zone);
     const tz_result = abi.c.temporal_TimeZone_try_from_str(tz_view);
     const time_zone = try abi.extractResult(tz_result);
 
@@ -515,7 +515,7 @@ pub fn toString(self: PlainDateTime, allocator: std.mem.Allocator, options: ToSt
 }
 
 /// Returns a string suitable for use as JSON.
-pub fn toJSON(self: PlainDateTime, allocator: std.mem.Allocator) ![]u8 {
+pub fn toJson(self: PlainDateTime, allocator: std.mem.Allocator) ![]u8 {
     return try self.toString(allocator, .{});
 }
 
@@ -635,9 +635,9 @@ test toString {
     try std.testing.expect(std.mem.indexOf(u8, str, "14:30:45") != null);
 }
 
-test toJSON {
+test toJson {
     const dt = try PlainDateTime.init(2024, 1, 15, 14, 30, 45, 0, 0, 0);
-    const str = try dt.toJSON(std.testing.allocator);
+    const str = try dt.toJson(std.testing.allocator);
     defer std.testing.allocator.free(str);
 
     try std.testing.expect(std.mem.indexOf(u8, str, "2024-01-15") != null);
@@ -670,7 +670,7 @@ test toPlainTime {
 
 test toZonedDateTime {
     const dt = try PlainDateTime.init(2024, 1, 15, 14, 30, 0, 0, 0, 0);
-    const zdt = try dt.toZonedDateTime(.{ .timeZone = "UTC" });
+    const zdt = try dt.toZonedDateTime(.{ .time_zone = "UTC" });
 
     const pdt = try zdt.toPlainDateTime();
     try std.testing.expectEqual(@as(i32, 2024), pdt.year());

@@ -287,7 +287,7 @@ pub fn toInstant(self: ZonedDateTime) !Instant {
 /// Returns a string representing this ZonedDateTime in RFC 9557 format (ISO 8601 with time zone).
 ///
 /// See: [Temporal.ZonedDateTime.toJSON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/toJSON)
-pub fn toJSON(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
+pub fn toJson(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
     return self.toString(allocator, .{});
 }
 
@@ -854,11 +854,11 @@ test subtract {
     try std.testing.expectEqual(@as(i64, 3_600_000), result.epochMilliseconds());
 }
 
-test toJSON {
+test toJson {
     const zdt = try from("2021-01-01T00:00:00+00:00[UTC]", null, .compatible, .reject);
     defer zdt.deinit();
 
-    const json_str = try zdt.toJSON(std.testing.allocator);
+    const json_str = try zdt.toJson(std.testing.allocator);
     defer std.testing.allocator.free(json_str);
 
     try std.testing.expect(json_str.len > 0);

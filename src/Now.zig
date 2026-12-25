@@ -21,11 +21,11 @@ const abi = @import("abi.zig");
 ///
 /// ```js
 /// Temporal.Now.instant();
-/// Temporal.Now.plainDateISO();
-/// Temporal.Now.plainDateTimeISO();
-/// Temporal.Now.plainTimeISO();
+/// Temporal.Now.plainDateIso();
+/// Temporal.Now.plainDateTimeIso();
+/// Temporal.Now.plainTimeIso();
 /// Temporal.Now.timeZoneId();
-/// Temporal.Now.zonedDateTimeISO();
+/// Temporal.Now.zonedDateTimeIso();
 /// ```
 const Now = @This();
 
@@ -42,7 +42,7 @@ pub fn instant(io: std.Io) !Instant {
 /// When `time_zone_like` is null, the system time zone is used.
 ///
 /// See: [Temporal.Now.plainDateISO](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Now/plainDateISO)
-pub fn plainDateISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !PlainDate {
+pub fn plainDateIso(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !PlainDate {
     const time_zone = try resolveTimeZone(allocator, io, time_zone_like);
     const now = try instant(io);
     defer now.deinit();
@@ -59,7 +59,7 @@ pub fn plainDateISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[
 /// When `time_zone_like` is null, the system time zone is used.
 ///
 /// See: [Temporal.Now.plainDateTimeISO](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Now/plainDateTimeISO)
-pub fn plainDateTimeISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !PlainDateTime {
+pub fn plainDateTimeIso(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !PlainDateTime {
     const time_zone = try resolveTimeZone(allocator, io, time_zone_like);
     const now = try instant(io);
     defer now.deinit();
@@ -76,8 +76,8 @@ pub fn plainDateTimeISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like
 /// When `time_zone_like` is null, the system time zone is used.
 ///
 /// See: [Temporal.Now.plainTimeISO](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Now/plainTimeISO)
-pub fn plainTimeISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !PlainTime {
-    const zdt = try zonedDateTimeISO(allocator, io, time_zone_like);
+pub fn plainTimeIso(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !PlainTime {
+    const zdt = try zonedDateTimeIso(allocator, io, time_zone_like);
     defer zdt.deinit();
     return zdt.toPlainTime();
 }
@@ -101,7 +101,7 @@ pub fn timeZoneId(allocator: std.mem.Allocator, io: std.Io) ![]const u8 {
 /// When `time_zone_like` is null, the system time zone is used.
 ///
 /// See: [Temporal.Now.zonedDateTimeISO](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Now/zonedDateTimeISO)
-pub fn zonedDateTimeISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !ZonedDateTime {
+pub fn zonedDateTimeIso(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[]const u8) !ZonedDateTime {
     const now = try instant(io);
     defer now.deinit();
     const time_zone = try resolveTimeZone(allocator, io, time_zone_like);
@@ -120,18 +120,18 @@ test instant {
     try std.testing.expect(inst.epochNanoseconds() > 0);
 }
 
-test plainDateISO {
+test plainDateIso {
     const io = std.testing.io;
-    const date = try plainDateISO(std.testing.allocator, io, null);
+    const date = try plainDateIso(std.testing.allocator, io, null);
     defer date.deinit();
     try std.testing.expect(date.year() >= 1970);
     try std.testing.expect(date.month() >= 1 and date.month() <= 12);
     try std.testing.expect(date.day() >= 1 and date.day() <= 31);
 }
 
-test plainDateTimeISO {
+test plainDateTimeIso {
     const io = std.testing.io;
-    var dt = try plainDateTimeISO(std.testing.allocator, io, null);
+    var dt = try plainDateTimeIso(std.testing.allocator, io, null);
     defer dt.deinit();
     try std.testing.expect(dt.year() >= 1970);
     try std.testing.expect(dt.month() >= 1 and dt.month() <= 12);
@@ -140,9 +140,9 @@ test plainDateTimeISO {
     try std.testing.expect(dt.minute() < 60);
 }
 
-test plainTimeISO {
+test plainTimeIso {
     const io = std.testing.io;
-    const t = try plainTimeISO(std.testing.allocator, io, null);
+    const t = try plainTimeIso(std.testing.allocator, io, null);
     try std.testing.expect(t.hour() < 24);
     try std.testing.expect(t.minute() < 60);
     try std.testing.expect(t.second() < 60);
@@ -156,9 +156,9 @@ test timeZoneId {
     _ = try ZonedDateTime.TimeZone.init(tz);
 }
 
-test zonedDateTimeISO {
+test zonedDateTimeIso {
     const io = std.testing.io;
-    const zdt = try zonedDateTimeISO(std.testing.allocator, io, null);
+    const zdt = try zonedDateTimeIso(std.testing.allocator, io, null);
     defer zdt.deinit();
 
     try std.testing.expect(zdt.epochNanoseconds() > 0);
@@ -169,12 +169,12 @@ test zonedDateTimeISO {
     try std.testing.expectEqualStrings(expected_tz, tz);
 }
 
-test "plainDateISO with explicit time zone" {
+test "plainDateIso with explicit time zone" {
     const io = std.testing.io;
-    const date = try plainDateISO(std.testing.allocator, io, "UTC");
+    const date = try plainDateIso(std.testing.allocator, io, "UTC");
     defer date.deinit();
 
-    const zdt = try zonedDateTimeISO(std.testing.allocator, io, "UTC");
+    const zdt = try zonedDateTimeIso(std.testing.allocator, io, "UTC");
     defer zdt.deinit();
     const plain = try zdt.toPlainDate();
     defer plain.deinit();

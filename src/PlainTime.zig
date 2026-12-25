@@ -241,7 +241,7 @@ pub fn toStringWithOptions(self: PlainTime, allocator: std.mem.Allocator, option
 /// Returns a string representing this PlainTime in RFC 9557 format (ISO 8601).
 ///
 /// See: [Temporal.PlainTime.toJSON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/toJSON)
-pub fn toJSON(self: PlainTime, allocator: std.mem.Allocator) ![]u8 {
+pub fn toJson(self: PlainTime, allocator: std.mem.Allocator) ![]u8 {
     return toString(self, allocator);
 }
 
@@ -416,9 +416,9 @@ test toString {
     try std.testing.expect(std.mem.indexOf(u8, str, "14:30:45") != null);
 }
 
-test toJSON {
+test toJson {
     const time = try init(14, 30, 45, 123, 456, 789);
-    const str = try time.toJSON(std.testing.allocator);
+    const str = try time.toJson(std.testing.allocator);
     defer std.testing.allocator.free(str);
     try std.testing.expect(str.len > 0);
 }

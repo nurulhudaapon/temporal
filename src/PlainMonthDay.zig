@@ -225,7 +225,7 @@ pub fn toStringWithOptions(self: PlainMonthDay, allocator: std.mem.Allocator, op
 /// Returns a string representing this month-day in RFC 9557 format (ISO 8601).
 ///
 /// See: [Temporal.PlainMonthDay.toJSON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/toJSON)
-pub fn toJSON(self: PlainMonthDay, allocator: std.mem.Allocator) ![]u8 {
+pub fn toJson(self: PlainMonthDay, allocator: std.mem.Allocator) ![]u8 {
     return toString(self, allocator);
 }
 
@@ -296,9 +296,9 @@ test toString {
     try std.testing.expect(str.len > 0);
 }
 
-test toJSON {
+test toJson {
     const md = try init(12, 25, null);
-    const str = try md.toJSON(std.testing.allocator);
+    const str = try md.toJson(std.testing.allocator);
     defer std.testing.allocator.free(str);
 
     try std.testing.expect(str.len > 0);

@@ -241,7 +241,7 @@ test Duration {
         "negated",
         "round",
         "subtract",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toString",
         "total",
@@ -295,10 +295,10 @@ test Instant {
         "round",
         "since",
         "subtract",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toString",
-        "toZonedDateTimeISO",
+        "toZonedDateTimeIso",
         "until",
         "valueOf",
 
@@ -323,11 +323,11 @@ test Now {
     const checks = .{
         // Static methods
         "instant",
-        "plainDateISO",
-        "plainDateTimeISO",
-        "plainTimeISO",
+        "plainDateIso",
+        "plainDateTimeIso",
+        "plainTimeIso",
         "timeZoneId",
-        "zonedDateTimeISO",
+        "zonedDateTimeIso",
     };
 
     try assertDecls(Now, checks);
@@ -350,7 +350,7 @@ test PlainDate {
         "equals",
         "since",
         "subtract",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toPlainDateTime",
         "toPlainMonthDay",
@@ -421,7 +421,7 @@ test PlainDateTime {
         "round",
         "since",
         "subtract",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toPlainDate",
         "toPlainTime",
@@ -491,7 +491,7 @@ test PlainMonthDay {
 
         // Instance methods
         "equals",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toPlainDate",
         "toString",
@@ -534,7 +534,7 @@ test PlainTime {
         "round",
         "since",
         "subtract",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toString",
         "until",
@@ -580,7 +580,7 @@ test PlainYearMonth {
         "equals",
         "since",
         "subtract",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toPlainDate",
         "toString",
@@ -643,7 +643,7 @@ test ZonedDateTime {
         "startOfDay",
         "subtract",
         "toInstant",
-        "toJSON",
+        "toJson",
         "toLocaleString",
         "toPlainDate",
         "toPlainDateTime",
@@ -739,7 +739,7 @@ test TimeZone {
 
 fn assertDecls(comptime T: type, checks: anytype) !void {
     @setEvalBranchQuota(20000); // Increase branch quota for large check lists
-    const typeInfo = @typeInfo(T);
+    const type_info = @typeInfo(T);
 
     // Check: all items in checks exist (either as decls or as fields)
     inline for (checks) |check| {
@@ -748,32 +748,32 @@ fn assertDecls(comptime T: type, checks: anytype) !void {
             std.mem.eql(u8, check, "valueOf");
 
         if (!should_ignore) {
-            const hasDecl = @hasDecl(T, check);
+            const has_decl = @hasDecl(T, check);
 
             // Also check if it's a field (property)
-            var hasField = false;
-            if (typeInfo == .@"struct") {
-                const struct_info = typeInfo.@"struct";
+            var has_field = false;
+            if (type_info == .@"struct") {
+                const struct_info = type_info.@"struct";
                 inline for (struct_info.field_names) |field_name| {
                     // Check both camelCase and snake_case
                     if (std.mem.eql(u8, field_name, check) or
                         std.mem.eql(u8, field_name, camelToSnakeCase(check)))
                     {
-                        hasField = true;
+                        has_field = true;
                         break;
                     }
                 }
             }
 
-            const has = hasDecl or hasField;
+            const has = has_decl or has_field;
             if (!has) std.log.err("Missing {s} decl or field: {s}", .{ @typeName(T), check });
             try std.testing.expect(has);
         }
     }
 
     // Check: no extraneous declarations or fields beyond checks
-    if (typeInfo == .@"struct") {
-        const struct_info = typeInfo.@"struct";
+    if (type_info == .@"struct") {
+        const struct_info = type_info.@"struct";
 
         // Check declarations
         inline for (struct_info.decl_names) |decl_name| {

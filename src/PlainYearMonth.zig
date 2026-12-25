@@ -336,7 +336,7 @@ pub fn toStringWithOptions(self: PlainYearMonth, allocator: std.mem.Allocator, o
 /// Returns a JSON string representing this year-month.
 ///
 /// See: [Temporal.PlainYearMonth.toJSON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/toJSON)
-pub fn toJSON(self: PlainYearMonth, allocator: std.mem.Allocator) ![]u8 {
+pub fn toJson(self: PlainYearMonth, allocator: std.mem.Allocator) ![]u8 {
     return toString(self, allocator);
 }
 
@@ -470,9 +470,9 @@ test toString {
     try std.testing.expect(std.mem.indexOf(u8, str, "2024") != null);
 }
 
-test toJSON {
+test toJson {
     const ym = try init(2024, 12, null);
-    const str = try ym.toJSON(std.testing.allocator);
+    const str = try ym.toJson(std.testing.allocator);
     defer std.testing.allocator.free(str);
     try std.testing.expect(str.len > 0);
 }

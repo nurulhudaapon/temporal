@@ -53,10 +53,10 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
     if (io_optional) |io| {
         const now_instant = try Temporal.Now.instant(io);
         defer now_instant.deinit();
-        const now_date = try Temporal.Now.plainDateISO(allocator, io, null);
+        const now_date = try Temporal.Now.plainDateIso(allocator, io, null);
         defer now_date.deinit();
-        const now_datetime = try Temporal.Now.plainDateTimeISO(allocator, io, null);
-        const now_time = try Temporal.Now.plainTimeISO(allocator, io, null);
+        const now_datetime = try Temporal.Now.plainDateTimeIso(allocator, io, null);
+        const now_time = try Temporal.Now.plainTimeIso(allocator, io, null);
         std.log.info(
             \\Now
             \\ - instant: {s}
@@ -480,7 +480,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - sign: {s}
         \\ - blank: {}
         \\ - microseconds: {d}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString supported: {}
         \\
         \\
@@ -491,7 +491,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         @tagName(dur.sign()),
         dur.blank(),
         dur.microseconds(),
-        try dur.toJSON(allocator),
+        try dur.toJson(allocator),
         dur_locale_supported,
     });
 
@@ -499,7 +499,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
     const instant_from_ns = try Temporal.Instant.fromEpochNanoseconds(1_704_067_200_000_000_000);
     const instant_from_str = try Temporal.Instant.from("2024-01-01T00:00:00Z");
     const instant_until = try inst1.until(inst2, Temporal.Instant.DifferenceSettings{});
-    const instant_zdt = try inst1.toZonedDateTimeISO(try Temporal.Instant.TimeZone.init("UTC"));
+    const instant_zdt = try inst1.toZonedDateTimeIso(try Temporal.Instant.TimeZone.init("UTC"));
     defer instant_zdt.deinit();
     std.log.info(
         \\Instant Coverage
@@ -508,9 +508,9 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - from string: {s}
         \\ - equals(from ms, from ns): {}
         \\ - until inst2: {s}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString(): {s}
-        \\ - toZonedDateTimeISO(): {s}
+        \\ - toZonedDateTimeIso(): {s}
         \\
         \\
     , .{
@@ -519,20 +519,20 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         try instant_from_str.toString(allocator, .{}),
         Temporal.Instant.equals(instant_from_ms, instant_from_ns),
         try instant_until.toString(allocator, .{}),
-        try inst1.toJSON(allocator),
+        try inst1.toJson(allocator),
         try inst1.toLocaleString(allocator),
         try instant_zdt.toString(allocator, .{}),
     });
 
     if (io_optional) |io| {
-        const now_zdt = try Temporal.Now.zonedDateTimeISO(allocator, io, null);
+        const now_zdt = try Temporal.Now.zonedDateTimeIso(allocator, io, null);
         defer now_zdt.deinit();
         const now_tz_id = try Temporal.Now.timeZoneId(allocator, io);
         defer allocator.free(now_tz_id);
         std.log.info(
             \\Now Coverage
             \\ - timeZoneId(): {s}
-            \\ - zonedDateTimeISO(): {s}
+            \\ - zonedDateTimeIso(): {s}
             \\
             \\
         , .{
@@ -564,7 +564,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - toPlainMonthDay: {s}
         \\ - toPlainYearMonth: {s}
         \\ - toZonedDateTime: {s}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString supported: {}
         \\ - valueOf supported: {}
         \\ - with year/month/day: {s}
@@ -590,7 +590,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         try date_md.toString(allocator),
         try date_ym.toString(allocator),
         try date_zdt.toString(allocator, .{}),
-        try date.toJSON(allocator),
+        try date.toJson(allocator),
         date_locale_supported,
         date_valueof_supported,
         try date_with_coverage.toString(allocator, .{}),
@@ -599,7 +599,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
     const dt_cal = try Temporal.PlainDateTime.calInit(2024, 2, 2, 13, 45, 30, 123, 456, 789, "iso8601");
     const dt_from = try Temporal.PlainDateTime.from("2024-02-02T13:45:30.123456789", .{});
     const dt_plain_time = try dt.toPlainTime();
-    const dt_zdt = try dt.toZonedDateTime(.{ .timeZone = "UTC" });
+    const dt_zdt = try dt.toZonedDateTime(.{ .time_zone = "UTC" });
     const dt_valueof_supported = dt.valueOf() != error.ComparisonNotSupported;
     std.log.info(
         \\PlainDateTime Coverage
@@ -616,7 +616,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - millisecond/microsecond/nanosecond: {}/{}/{}
         \\ - toPlainTime: {s}
         \\ - toZonedDateTime: {s}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString(): {s}
         \\ - valueOf supported: {}
         \\
@@ -643,7 +643,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         dt.nanosecond(),
         try dt_plain_time.toString(allocator),
         try dt_zdt.toString(allocator, .{}),
-        try dt.toJSON(allocator),
+        try dt.toJson(allocator),
         dt.toLocaleString(allocator),
         dt_valueof_supported,
     });
@@ -659,7 +659,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - calendarId: {s}
         \\ - with day=3: {s}
         \\ - toPlainDate(2024): {s}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString(): {s}
         \\ - valueOf supported: {}
         \\
@@ -670,7 +670,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         try md.calendarId(allocator),
         try md_with.toString(allocator),
         try md_date.toString(allocator, .{}),
-        try md.toJSON(allocator),
+        try md.toJson(allocator),
         try md.toLocaleString(allocator),
         md_valueof_supported,
     });
@@ -682,7 +682,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - from string: {s}
         \\ - compare(tm, from): {}
         \\ - millisecond/microsecond/nanosecond: {}/{}/{}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString(): {s}
         \\ - valueOf supported: {}
         \\
@@ -693,7 +693,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         tm.millisecond(),
         tm.microsecond(),
         tm.nanosecond(),
-        try tm.toJSON(allocator),
+        try tm.toJson(allocator),
         try tm.toLocaleString(allocator),
         tm_valueof_supported,
     });
@@ -711,7 +711,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - inLeapYear: {}
         \\ - era/eraYear: {any}/{?}
         \\ - toPlainDate(2): {s}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString(): {s}
         \\ - valueOf supported: {}
         \\
@@ -728,7 +728,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         try ym.era(allocator),
         ym.eraYear(),
         try ym_date.toString(allocator, .{}),
-        try ym.toJSON(allocator),
+        try ym.toJson(allocator),
         try ym.toLocaleString(allocator),
         ym_valueof_supported,
     });
@@ -756,7 +756,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         \\ - clone equals: {}
         \\ - next/previous transition exists: {}/{}
         \\ - startOfDay: {s}
-        \\ - toJSON(): {s}
+        \\ - toJson(): {s}
         \\ - toLocaleString(): {s}
         \\ - toPlainDate: {s}
         \\ - toPlainDateTime: {s}
@@ -775,7 +775,7 @@ pub fn run(allocator: std.mem.Allocator, io_optional: ?std.Io) !void {
         zdt_transition_next != null,
         zdt_transition_previous != null,
         try zdt_day_start.toString(allocator, .{}),
-        try zdt.toJSON(allocator),
+        try zdt.toJson(allocator),
         try zdt.toLocaleString(allocator),
         try zdt_plain_date.toString(allocator, .{}),
         try zdt_plain_datetime.toString(allocator, .{}),
@@ -871,19 +871,19 @@ pub fn runTimeZoneExamples(
         const system_tz_id = try Temporal.Now.timeZoneId(allocator, io);
         defer allocator.free(system_tz_id);
 
-        const now_zdt = try Temporal.Now.zonedDateTimeISO(allocator, io, null);
+        const now_zdt = try Temporal.Now.zonedDateTimeIso(allocator, io, null);
         defer now_zdt.deinit();
-        const now_zdt_utc = try Temporal.Now.zonedDateTimeISO(allocator, io, "UTC");
+        const now_zdt_utc = try Temporal.Now.zonedDateTimeIso(allocator, io, "UTC");
         defer now_zdt_utc.deinit();
-        const now_date = try Temporal.Now.plainDateISO(allocator, io, null);
+        const now_date = try Temporal.Now.plainDateIso(allocator, io, null);
         defer now_date.deinit();
 
         std.log.info(
             \\TimeZone (system)
             \\ - system timeZoneId(): {s}
-            \\ - Now.zonedDateTimeISO(): {s}
-            \\ - Now.zonedDateTimeISO("UTC"): {s}
-            \\ - Now.plainDateISO(): {s}
+            \\ - Now.zonedDateTimeIso(): {s}
+            \\ - Now.zonedDateTimeIso("UTC"): {s}
+            \\ - Now.plainDateIso(): {s}
             \\
             \\
         , .{
@@ -898,15 +898,15 @@ pub fn runTimeZoneExamples(
 
         const inst_dhaka_tz = try Temporal.Instant.TimeZone.init("Asia/Dhaka");
         const inst_utc_tz = try Temporal.Instant.TimeZone.init("UTC");
-        const host_zdt = try inst.toZonedDateTimeISO(inst_dhaka_tz);
+        const host_zdt = try inst.toZonedDateTimeIso(inst_dhaka_tz);
         defer host_zdt.deinit();
-        const host_zdt_utc = try inst.toZonedDateTimeISO(inst_utc_tz);
+        const host_zdt_utc = try inst.toZonedDateTimeIso(inst_utc_tz);
         defer host_zdt_utc.deinit();
 
         std.log.info(
             \\TimeZone (host epoch)
-            \\ - Instant.toZonedDateTimeISO("Asia/Dhaka"): {s}
-            \\ - Instant.toZonedDateTimeISO("UTC"): {s}
+            \\ - Instant.toZonedDateTimeIso("Asia/Dhaka"): {s}
+            \\ - Instant.toZonedDateTimeIso("UTC"): {s}
             \\
             \\
         , .{

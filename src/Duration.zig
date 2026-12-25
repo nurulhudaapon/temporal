@@ -341,7 +341,7 @@ pub fn toString(self: Duration, allocator: std.mem.Allocator, options: ToStringR
 /// Returns a string representing this duration in the ISO 8601 format (same as toString). Intended for JSON serialization.
 ///
 /// See: [Temporal.Duration.toJSON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/toJSON)
-pub fn toJSON(self: Duration, allocator: std.mem.Allocator) ![]u8 {
+pub fn toJson(self: Duration, allocator: std.mem.Allocator) ![]u8 {
     return self.toString(allocator, .{});
 }
 
@@ -407,8 +407,8 @@ const OptionU32 = abi.c.OptionU32;
 const OptionI64 = abi.c.OptionI64;
 const OptionF64 = abi.c.OptionF64;
 const Precision = abi.c.Precision;
-const Unit_option = abi.c.Unit_option;
-const RoundingMode_option = abi.c.RoundingMode_option;
+const UnitOption = abi.c.Unit_option;
+const RoundingModeOption = abi.c.RoundingMode_option;
 
 test init {
     // Create a simple duration: 1 hour, 30 minutes
@@ -727,11 +727,11 @@ test sign {
     try std.testing.expectEqual(Sign.zero, zero.sign());
 }
 
-test toJSON {
+test toJson {
     const dur = try Duration.from("P1Y2M3DT4H5M6.789S");
     defer dur.deinit();
 
-    const json_str = try dur.toJSON(std.testing.allocator);
+    const json_str = try dur.toJson(std.testing.allocator);
     defer std.testing.allocator.free(json_str);
 
     try std.testing.expect(json_str.len > 0);

@@ -279,7 +279,7 @@ pub fn toString(self: PlainDate, allocator: std.mem.Allocator, options: ToString
 }
 
 /// Returns a string suitable for use as JSON.
-pub fn toJSON(self: PlainDate, allocator: std.mem.Allocator) ![]u8 {
+pub fn toJson(self: PlainDate, allocator: std.mem.Allocator) ![]u8 {
     return self.toString(allocator, .{});
 }
 
@@ -546,12 +546,12 @@ test toString {
     try std.testing.expect(std.mem.indexOf(u8, str, "2024-03-15") != null);
 }
 
-test toJSON {
+test toJson {
     const date = try PlainDate.init(2024, 3, 15);
     defer date.deinit();
 
     const allocator = std.testing.allocator;
-    const str = try date.toJSON(allocator);
+    const str = try date.toJson(allocator);
     defer allocator.free(str);
 
     try std.testing.expect(std.mem.indexOf(u8, str, "2024-03-15") != null);

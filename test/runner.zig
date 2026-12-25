@@ -20,7 +20,7 @@ pub const std_options = std.Options{
 
 const Allocator = std.mem.Allocator;
 
-const BORDER: [80]u8 = @splat('=');
+const border: [80]u8 = @splat('=');
 
 // use in custom panic handler
 var current_test: ?[]const u8 = null;
@@ -108,7 +108,7 @@ pub fn main(init: std.process.Init) !void {
 
             if (std.testing.allocator_instance.deinit() > 0) {
                 leak += 1;
-                Printer.status(.fail, "\n{s}\n\"{s}\" - Memory Leak\n{s}\n", .{ BORDER, friendly_name, BORDER });
+                Printer.status(.fail, "\n{s}\n\"{s}\" - Memory Leak\n{s}\n", .{ border, friendly_name, border });
             }
 
             // If test passed or it's a skip/todo, don't retry
@@ -145,9 +145,9 @@ pub fn main(init: std.process.Init) !void {
                 status = .fail;
                 fail += 1;
                 if (retried) {
-                    Printer.status(.fail, "\n{s}\n\"{s}\" - {s} (after {d} retries)\n{s}\n", .{ BORDER, friendly_name, @errorName(err), attempt, BORDER });
+                    Printer.status(.fail, "\n{s}\n\"{s}\" - {s} (after {d} retries)\n{s}\n", .{ border, friendly_name, @errorName(err), attempt, border });
                 } else {
-                    Printer.status(.fail, "\n{s}\n\"{s}\" - {s}\n{s}\n", .{ BORDER, friendly_name, @errorName(err), BORDER });
+                    Printer.status(.fail, "\n{s}\n\"{s}\" - {s}\n{s}\n", .{ border, friendly_name, @errorName(err), border });
                 }
                 if (@errorReturnTrace()) |trace| {
                     std.debug.dumpErrorReturnTrace(trace);
@@ -379,7 +379,7 @@ const Env = struct {
 pub const panic = std.debug.FullPanic(struct {
     pub fn panicFn(msg: []const u8, first_trace_addr: ?usize) noreturn {
         if (current_test) |ct| {
-            std.debug.print("\x1b[31m{s}\npanic running \"{s}\"\n{s}\x1b[0m\n", .{ BORDER, ct, BORDER });
+            std.debug.print("\x1b[31m{s}\npanic running \"{s}\"\n{s}\x1b[0m\n", .{ border, ct, border });
         }
         std.debug.defaultPanic(msg, first_trace_addr);
     }
