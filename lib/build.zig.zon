@@ -113,7 +113,7 @@
         },
         .@"x86-windows-gnu" = .{
             .url = "https://github.com/nurulhudaapon/temporal/releases/download/v1.0.0/x86-windows-gnu.tar.gz",
-            .hash = "x86-windows-gnu-1.0.0-__8AAB77FgCnqiYPjWeCZU8ZJM5R1GPMh0so7gt9Yr3x",
+            .hash = "x86-windows-gnu-1.0.0-__8AAIL3FgAXohlaYG4ndif3ms2hrM2XrUNodckK0eL2",
             .version = "1.0.0",
             .lazy = true,
         },
@@ -149,7 +149,7 @@
         },
         .@"x86_64-windows-gnu" = .{
             .url = "https://github.com/nurulhudaapon/temporal/releases/download/v1.0.0/x86_64-windows-gnu.tar.gz",
-            .hash = "x86_64-windows-gnu-1.0.0-__8AAMigEwCCG86B75y-G4sG2oOduwf_sWjBlw2n_6lN",
+            .hash = "x86_64-windows-gnu-1.0.0-__8AACCdEwDqFs27xY_FhR0brM5FHbwBfWO9z1WSJxIm",
             .version = "1.0.0",
             .lazy = true,
         },
