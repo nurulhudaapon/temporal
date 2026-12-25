@@ -55,7 +55,7 @@ pub fn isDeclared(target_triple: []const u8) bool {
 
 pub fn releaseUrl(b: *std.Build, target_triple: []const u8) []const u8 {
     return b.fmt(
-        "https://github.com/nurulhudaapon/temporalz/releases/download/v{s}/{s}.tar.gz",
+        "https://github.com/nurulhudaapon/temporal/releases/download/v{s}/{s}.tar.gz",
         .{ config.version, target_triple },
     );
 }

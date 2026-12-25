@@ -7,13 +7,13 @@ pub fn build(b: *std.Build) void {
 
     const build_rust = b.option(bool, "build-rust", "Build Rust library from source instead of using prebuilts") orelse false;
 
-    const temporalz = b.dependency("temporalz", .{
+    const temporal = b.dependency("temporal", .{
         .target = target,
         .optimize = optimize,
         .@"build-rust" = build_rust,
     });
     const exe = b.addExecutable(.{
-        .name = "temporalz",
+        .name = "temporal",
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/main.zig"),
             .target = target,
@@ -22,7 +22,7 @@ pub fn build(b: *std.Build) void {
             .imports = &.{},
         }),
     });
-    exe.root_module.addImport("Temporal", temporalz.module("Temporal"));
+    exe.root_module.addImport("Temporal", temporal.module("Temporal"));
     if (is_freestanding) {
         exe.entry = .disabled;
         // Not `rdynamic`: that would also export, and so keep, all of libtemporal.

@@ -1,7 +1,7 @@
 .{
-    .name = .temporalz,
-    .version = "0.2.4",
-    .fingerprint = 0xd8d79d59acc4faae,
+    .name = .temporal,
+    .version = "1.0.0",
+    .fingerprint = 0xd5dcf3f4403a9af0,
     .minimum_zig_version = "0.18.0-dev.2015+515fccac4",
     .dependencies = .{
         .libtemporal = .{

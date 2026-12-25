@@ -1,9 +1,9 @@
 .{
-    .name = .temporalz_example,
+    .name = .temporal_example,
     .version = "0.0.0",
-    .fingerprint = 0x686c9dfc777f9593,
+    .fingerprint = 0x10fa6c6b4041d8b8,
     .dependencies = .{
-        .temporalz = .{
+        .temporal = .{
             .path = "../",
         },
     },

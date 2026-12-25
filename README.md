@@ -1,44 +1,36 @@
-# Temporalz
+# Temporal in Zig
 
-[![CI](https://github.com/nurulhudaapon/temporalz/actions/workflows/ci.yml/badge.svg)](https://github.com/nurulhudaapon/temporalz/actions/workflows/ci.yml)
+[![CI](https://github.com/nurulhudaapon/temporal/actions/workflows/ci.yml/badge.svg)](https://github.com/nurulhudaapon/temporal/actions/workflows/ci.yml)
 
 A Zig library for working with temporal types based on the [Temporal Standard](https://tc39.es/proposal-temporal/).
 
-Temporalz provides Zig bindings to the Rust-based [temporal](https://github.com/boa-dev/temporal) library for handling dates, times, and durations with proper timezone support.
+This package provides Zig bindings to the Rust-based [temporal](https://github.com/boa-dev/temporal) library for handling dates, times, and durations with proper timezone support.
 
 ## Installation
 
 #### Prerequisites
-- Zig ([version](https://github.com/nurulhudaapon/temporalz/blob/main/build.zig.zon#L5))
+- Zig ([version](https://github.com/nurulhudaapon/temporal/blob/main/build.zig.zon#L5))
 - Rust toolchain (only required if [prebuilt staticlibs](#prebuilt) are not available for your platform)
 
 #### Add as a Dependency
 
 ```bash
-zig fetch --save git+https://github.com/nurulhudaapon/temporalz.git
+zig fetch --save git+https://github.com/nurulhudaapon/temporal.git
 ```
 
 #### Use in build.zig
 
-Add temporalz to your executable in `build.zig`:
+Add `temporal` to your executable in `build.zig`:
 
 ```zig
-const temporalz = b.dependency("temporalz", .{
+const temporal = b.dependency("temporal", .{
     .target = target,
     .optimize = optimize,
 });
 
 const exe = b.addExecutable(.{...});
 
-exe.root_module.addImport("temporalz", temporalz.module("temporalz"));
-```
-
-#### WebAssembly size
-
-Avoid `exe.rdynamic = true` for wasm: it exports, and therefore keeps, every function in the library (about 800 KB). List your own exports instead, so unused parts are removed:
-
-```zig
-exe.root_module.export_symbol_names = &.{"my_function"};
+exe.root_module.addImport("Temporal", temporal.module("Temporal"));
 ```
 
 ## Checklist
@@ -74,8 +66,8 @@ For other platforms, the library will build from source; you need the Rust toolc
 #### Clone the Repository
 
 ```bash
-git clone https://github.com/nurulhudaapon/temporalz.git
-cd temporalz
+git clone https://github.com/nurulhudaapon/temporal.git
+cd temporal
 ```
 
 #### Build and Run
