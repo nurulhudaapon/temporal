@@ -1,21 +1,11 @@
-// This is for the Zig 0.15.
-// See https://gist.github.com/karlseguin/c6bea5b35e4e8d26af6f81c22cb5d76b/1f317ebc9cd09bc50fd5591d09c34255e15d1d85
-// for a version that workson Zig 0.14.1.
-
-// in your build.zig, you can specify a custom test runner:
-// const tests = b.addTest(.{
-//    .root_module = $MODULE_BEING_TESTED,
-//    .test_runner = .{ .path = b.path("test_runner.zig"), .mode = .simple },
-// });
+// Custom test runner, used by `zig build test`. Adapted from
+// https://gist.github.com/karlseguin/c6bea5b35e4e8d26af6f81c22cb5d76b
 
 const std = @import("std");
 const builtin = @import("builtin");
 
 pub const std_options = std.Options{
     .log_level = .warn, // Suppress debug and info logs
-    .log_scope_levels = &[_]std.log.ScopeLevel{
-        .{ .scope = .zx_transpiler, .level = .warn }, // Only show warnings and errors for zx_transpiler
-    },
 };
 
 const Allocator = std.mem.Allocator;

@@ -162,40 +162,29 @@ pub fn fromEpochNanoseconds(epoch_ns: i128, time_zone: TimeZone) !ZonedDateTime 
 pub fn from(info: anytype, time_zone: ?TimeZone, disambiguation: Disambiguation, offset_disambiguation: OffsetDisambiguation) !ZonedDateTime {
     const T = @TypeOf(info);
     if (T == ZonedDateTime) return info.clone();
-
-    switch (@typeInfo(T)) {
-        .pointer => |ptr| {
-            const Child = switch (@typeInfo(ptr.child)) {
-                .array => |arr| arr.child,
-                else => ptr.child,
-            };
-            if (Child == u8) {
-                const view = abi.toDiplomatStringView(info);
-                return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_from_utf8(view, abi.to.toDisambiguation(disambiguation), abi.to.toOffsetDisambiguation(offset_disambiguation)));
-            }
-            if (Child == u16) {
-                const view = abi.toDiplomatString16View(info);
-                return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_from_utf16(view, abi.to.toDisambiguation(disambiguation), abi.to.toOffsetDisambiguation(offset_disambiguation)));
-            }
-            @compileError("from() expects a ZonedDateTime, string, or fields struct");
-        },
-        .@"struct" => {
-            var partial = abi.toPartialZonedDateTime(info);
-            partial.date.calendar = try abi.calendarField(info);
-            if (!partial.timezone.is_ok) {
-                // The spec requires a time zone; temporal_capi would otherwise silently default one.
-                const tz = time_zone orelse return abi.TemporalError.TypeError;
-                partial.timezone = abi.toOption(abi.c.TimeZone_option, tz.inner);
-            }
-            return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_from_partial(
-                partial,
-                abi.overflowField(info),
-                abi.toOption(abi.c.Disambiguation_option, abi.to.toDisambiguation(disambiguation)),
-                abi.toOption(abi.c.OffsetDisambiguation_option, abi.to.toOffsetDisambiguation(offset_disambiguation)),
-            ));
-        },
-        else => @compileError("from() expects a ZonedDateTime, string, or fields struct"),
+    if (comptime abi.stringChild(T)) |Child| {
+        const disambiguation_arg = abi.to.toDisambiguation(disambiguation);
+        const offset_arg = abi.to.toOffsetDisambiguation(offset_disambiguation);
+        return wrapZonedDateTime(if (Child == u8)
+            abi.c.temporal_ZonedDateTime_from_utf8(abi.toDiplomatStringView(info), disambiguation_arg, offset_arg)
+        else
+            abi.c.temporal_ZonedDateTime_from_utf16(abi.toDiplomatString16View(info), disambiguation_arg, offset_arg));
     }
+    if (@typeInfo(T) != .@"struct") @compileError("from() expects a ZonedDateTime, string, or fields struct");
+
+    var partial = abi.toPartialZonedDateTime(info);
+    partial.date.calendar = try abi.calendarField(info);
+    if (!partial.timezone.is_ok) {
+        // The spec requires a time zone; temporal_capi would otherwise silently default one.
+        const tz = time_zone orelse return abi.TemporalError.TypeError;
+        partial.timezone = abi.toOption(abi.c.TimeZone_option, tz.inner);
+    }
+    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_from_partial(
+        partial,
+        abi.overflowField(info),
+        abi.toOption(abi.c.Disambiguation_option, abi.to.toDisambiguation(disambiguation)),
+        abi.toOption(abi.c.OffsetDisambiguation_option, abi.to.toOffsetDisambiguation(offset_disambiguation)),
+    ));
 }
 
 /// Compares two ZonedDateTime instances by their instant values.
@@ -329,16 +318,19 @@ pub fn toString(self: ZonedDateTime, allocator: std.mem.Allocator, opts: ToStrin
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    const result = abi.c.temporal_ZonedDateTime_to_ixdtf_string(
+    _ = try abi.extractResult(abi.c.temporal_ZonedDateTime_to_ixdtf_string(
         self.inner,
         abi.to.displayOffset(opts.offset_display),
         abi.to.toDisplayTimeZone(opts.time_zone_name),
         abi.to.calendarDisplay(opts.calendar_display),
-        abi.to_string_rounding_options_auto,
+        abi.to.strRoundingOpts(.{
+            .fractional_second_digits = opts.fractional_second_digits,
+            .smallest_unit = opts.smallest_unit,
+            .rounding_mode = opts.rounding_mode,
+        }),
         &write.inner,
-    );
+    ));
 
-    if (!result.is_ok) return error.TemporalError;
     return try write.toOwnedSlice();
 }
 
@@ -382,9 +374,7 @@ pub fn with(self: ZonedDateTime, allocator: std.mem.Allocator, fields: anytype) 
 ///
 /// See: [Temporal.ZonedDateTime.withCalendar](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/withCalendar)
 pub fn withCalendar(self: ZonedDateTime, calendar: []const u8) !ZonedDateTime {
-    const cal_view = abi.toDiplomatStringView(calendar);
-    const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
-    const cal_kind = try abi.extractResult(cal_result);
+    const cal_kind = try abi.parseCalendar(calendar);
     const ptr = abi.c.temporal_ZonedDateTime_with_calendar(self.inner, cal_kind);
     if (ptr == null) return error.TemporalError;
     return .{ .inner = ptr.? };
@@ -1302,5 +1292,24 @@ test "same date starts twice (Antarctica/Casey)" {
             defer r.deinit();
             try expectZdtString(round_up[i], r);
         }
+    }
+}
+
+test "toString precision and rounding options" {
+    const gpa = std.testing.allocator;
+    const zdt = try ZonedDateTime.init(1_706_881_530_123_456_789, try TimeZone.init("UTC"));
+    defer zdt.deinit();
+
+    const cases = [_]struct { ToStringOptions, []const u8 }{
+        .{ .{}, "2024-02-02T13:45:30.123456789+00:00[UTC]" },
+        .{ .{ .fractional_second_digits = 0 }, "2024-02-02T13:45:30+00:00[UTC]" },
+        .{ .{ .fractional_second_digits = 3 }, "2024-02-02T13:45:30.123+00:00[UTC]" },
+        .{ .{ .smallest_unit = .minute }, "2024-02-02T13:45+00:00[UTC]" },
+        .{ .{ .smallest_unit = .second, .rounding_mode = .ceil }, "2024-02-02T13:45:31+00:00[UTC]" },
+    };
+    for (cases) |case| {
+        const str = try zdt.toString(gpa, case[0]);
+        defer gpa.free(str);
+        try std.testing.expectEqualStrings(case[1], str);
     }
 }

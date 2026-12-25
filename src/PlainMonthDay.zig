@@ -66,11 +66,7 @@ fn wrapPlainMonthDay(result: anytype) !PlainMonthDay {
 ///
 /// See: [Temporal.PlainMonthDay](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/PlainMonthDay)
 pub fn init(month_val: u8, day_val: u8, calendar: ?[]const u8) !PlainMonthDay {
-    const cal_kind = if (calendar) |cal| blk: {
-        const cal_view = abi.toDiplomatStringView(cal);
-        const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
-        break :blk try abi.extractResult(cal_result);
-    } else abi.c.AnyCalendarKind_Iso;
+    const cal_kind = if (calendar) |cal| try abi.parseCalendar(cal) else abi.c.AnyCalendarKind_Iso;
 
     const overflow = abi.c.ArithmeticOverflow_Constrain;
     const ref_year = abi.c.OptionI32{ .is_ok = false };
@@ -90,19 +86,10 @@ pub fn init(month_val: u8, day_val: u8, calendar: ?[]const u8) !PlainMonthDay {
 /// See: [Temporal.PlainMonthDay.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/from)
 pub fn from(info: anytype) !PlainMonthDay {
     const T = @TypeOf(info);
-    switch (@typeInfo(T)) {
-        .pointer => |ptr| {
-            const Child = switch (@typeInfo(ptr.child)) {
-                .array => |arr| arr.child,
-                else => ptr.child,
-            };
-            if (Child == u8) return fromUtf8(info);
-            if (Child == u16) return fromUtf16(info);
-            @compileError("from() expects a string or fields struct");
-        },
-        .@"struct" => return wrapPlainMonthDay(abi.c.temporal_PlainMonthDay_from_partial(try abi.toPartialDate(info), abi.overflowField(info))),
-        else => @compileError("from() expects a string or fields struct"),
-    }
+    if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
+    if (@typeInfo(T) != .@"struct") @compileError("from() expects a string or fields struct");
+
+    return wrapPlainMonthDay(abi.c.temporal_PlainMonthDay_from_partial(try abi.toPartialDate(info), abi.overflowField(info)));
 }
 
 fn fromUtf8(utf8: []const u8) !PlainMonthDay {

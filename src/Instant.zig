@@ -78,22 +78,8 @@ pub fn from(info: anytype) !Instant {
     const T = @TypeOf(info);
 
     if (T == Instant) return info.clone();
-
-    // Handle string types (both literals and slices)
-    const type_info = @typeInfo(T);
-    switch (type_info) {
-        .pointer => {
-            const ptr = type_info.pointer;
-            const ChildType = switch (@typeInfo(ptr.child)) {
-                .array => |arr| arr.child,
-                else => ptr.child,
-            };
-
-            if (ChildType == u8) return fromUtf8(info);
-            if (ChildType == u16) return fromUtf16(info);
-        },
-        else => @compileError("from() expects an Instant, []const u8, or []const u16"),
-    }
+    if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
+    @compileError("from() expects an Instant, []const u8, or []const u16");
 }
 
 /// Parse an ISO 8601 UTF-16 string (Temporal.Instant.from).
@@ -164,26 +150,16 @@ pub fn equals(a: Instant, b: Instant) bool {
 /// See: [Temporal.Instant.toString](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/toString)
 pub fn toString(self: Instant, allocator: std.mem.Allocator, opts: ToStringOptions) ![]u8 {
     const zone_opt = if (opts.time_zone) |tz| abi.toTimeZoneOption(tz.inner) else abi.toTimeZoneOption(null);
-    const rounding = optsToRounding(opts);
+    const rounding = abi.to.strRoundingOpts(.{
+        .fractional_second_digits = opts.fractional_second_digits,
+        .smallest_unit = opts.smallest_unit,
+        .rounding_mode = opts.rounding_mode,
+    });
 
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
     const res = abi.c.temporal_Instant_to_ixdtf_string_with_compiled_data(self.inner, zone_opt, rounding, &write.inner);
-    try handleVoidResult(res);
-
-    return try write.toOwnedSlice();
-}
-
-/// Convert to string using an explicit provider.
-fn toStringWithProvider(self: Instant, allocator: std.mem.Allocator, provider: *const abi.c.Provider, opts: ToStringOptions) ![]u8 {
-    const zone_opt = if (opts.time_zone) |tz| abi.toTimeZoneOption(tz.inner) else abi.toTimeZoneOption(null);
-    const rounding = optsToRounding(opts);
-
-    var write = abi.DiplomatWrite.init(allocator);
-    defer write.deinit();
-
-    const res = abi.c.temporal_Instant_to_ixdtf_string_with_provider(self.inner, zone_opt, rounding, provider, &write.inner);
     try handleVoidResult(res);
 
     return try write.toOwnedSlice();
@@ -208,12 +184,6 @@ pub fn toLocaleString(self: Instant, allocator: std.mem.Allocator) ![]u8 {
 /// See: [Temporal.Instant.toZonedDateTimeISO](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/toZonedDateTimeISO)
 pub fn toZonedDateTimeIso(self: Instant, zone: TimeZone) !ZonedDateTime {
     const ptr = (try abi.extractResult(abi.c.temporal_Instant_to_zoned_date_time_iso(self.inner, zone.inner))) orelse return abi.TemporalError.Generic;
-    return .{ .inner = ptr };
-}
-
-/// Convert to ZonedDateTime using an explicit provider.
-fn toZonedDateTimeIsoWithProvider(self: Instant, zone: TimeZone, provider: *const abi.c.Provider) !ZonedDateTime {
-    const ptr = (try abi.extractResult(abi.c.temporal_Instant_to_zoned_date_time_iso_with_provider(self.inner, zone.inner, provider))) orelse return abi.TemporalError.Generic;
     return .{ .inner = ptr };
 }
 
@@ -259,32 +229,6 @@ fn wrapInstant(res: anytype) !Instant {
 
 fn handleVoidResult(res: anytype) !void {
     _ = try abi.extractResult(res);
-}
-
-fn defaultPrecision() abi.c.Precision {
-    return .{ .is_minute = false, .precision = abi.toOption(abi.c.OptionU8, null) };
-}
-
-fn defaultToStringRoundingOptions() abi.c.ToStringRoundingOptions {
-    return abi.to_string_rounding_options_auto;
-}
-
-/// Convert ToStringOptions to ToStringRoundingOptions for the C API
-fn optsToRounding(opts: ToStringOptions) abi.c.ToStringRoundingOptions {
-    // If smallest_unit is specified, use it; otherwise use fractional_second_digits for precision
-    const precision = if (opts.fractional_second_digits) |digits|
-        abi.c.Precision{ .is_minute = false, .precision = abi.toOption(abi.c.OptionU8, digits) }
-    else
-        defaultPrecision();
-
-    const smallest_unit = if (opts.smallest_unit) |unit| abi.to.unit(unit).? else null;
-    const rounding_mode = if (opts.rounding_mode) |mode| abi.to.roundingMode(mode) else null;
-
-    return .{
-        .precision = precision,
-        .smallest_unit = abi.toUnitOption(smallest_unit),
-        .rounding_mode = abi.toRoundingModeOption(rounding_mode),
-    };
 }
 
 test init {

@@ -100,9 +100,7 @@ pub fn init(year_val: i32, month_val: u8, day_val: u8) !PlainDate {
 /// Creates a new PlainDate with a specific calendar.
 /// - `calendar`: Calendar identifier string (e.g., "iso8601").
 pub fn calInit(year_val: i32, month_val: u8, day_val: u8, calendar: []const u8) !PlainDate {
-    const cal_view = abi.toDiplomatStringView(calendar);
-    const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
-    const cal_kind = try abi.extractResult(cal_result);
+    const cal_kind = try abi.parseCalendar(calendar);
     return wrapPlainDate(abi.c.temporal_PlainDate_try_new(year_val, month_val, day_val, cal_kind));
 }
 
@@ -130,23 +128,10 @@ pub fn from(info: anytype) !PlainDate {
     const T = @TypeOf(info);
 
     if (T == PlainDate) return info.clone();
+    if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
+    if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainDate, string, or fields struct");
 
-    const type_info = @typeInfo(T);
-    switch (type_info) {
-        .pointer => {
-            const ptr = type_info.pointer;
-            const ChildType = switch (@typeInfo(ptr.child)) {
-                .array => |arr| arr.child,
-                else => ptr.child,
-            };
-
-            if (ChildType == u8) return fromUtf8(info);
-            if (ChildType == u16) return fromUtf16(info);
-            @compileError("from() expects a PlainDate, string, or fields struct");
-        },
-        .@"struct" => return fromFields(info),
-        else => @compileError("from() expects a PlainDate, string, or fields struct"),
-    }
+    return fromFields(info);
 }
 
 /// Internal: Creates a PlainDate from a fields struct.
@@ -223,9 +208,7 @@ pub fn with(self: PlainDate, fields: WithOptions) !PlainDate {
 
 /// Returns a new PlainDate with a different calendar.
 pub fn withCalendar(self: PlainDate, calendar: []const u8) !PlainDate {
-    const cal_view = abi.toDiplomatStringView(calendar);
-    const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
-    const cal_kind = try abi.extractResult(cal_result);
+    const cal_kind = try abi.parseCalendar(calendar);
     const ptr = abi.c.temporal_PlainDate_with_calendar(self.inner, cal_kind) orelse return abi.TemporalError.Generic;
 
     return .{ .inner = ptr };
@@ -412,11 +395,6 @@ pub fn deinit(self: PlainDate) void {
 fn wrapPlainDate(res: anytype) !PlainDate {
     const ptr = (try abi.extractResult(res)) orelse return abi.TemporalError.Generic;
     return .{ .inner = ptr };
-}
-
-/// Internal: Handles a void result from an FFI call.
-fn handleVoidResult(res: anytype) !void {
-    _ = try abi.extractResult(res);
 }
 
 test init {

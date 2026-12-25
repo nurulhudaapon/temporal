@@ -2,12 +2,6 @@ const std = @import("std");
 
 pub const c = @import("libtemporal");
 
-pub const to_string_rounding_options_auto: c.ToStringRoundingOptions = .{
-    .precision = .{ .is_minute = false, .precision = toOption(c.OptionU8, null) },
-    .smallest_unit = toUnitOption(null),
-    .rounding_mode = toRoundingModeOption(null),
-};
-
 const u64_high_bit_mask: u64 = 1 << 63;
 
 /// Covert a Rust `I128Nanoseconds` struct to a Zig `i128`.
@@ -58,26 +52,6 @@ pub fn toOption(comptime T: type, maybe_value: ?Success(T)) T {
         .{ .is_ok = true, .unnamed_0 = .{ .ok = value } }
     else
         .{ .is_ok = false };
-}
-
-/// Convert a Zig `?ArithmeticOverflow` to a Rust `Option<ArithmeticOverflow>`.
-pub fn toArithmeticOverflowOption(maybe_value: ?c.RoundingMode) c.ArithmeticOverflow_option {
-    return toOption(c.ArithmeticOverflow_option, maybe_value);
-}
-
-/// Convert a Zig `?Disambiguation` to a Rust `Option<Disambiguation>`.
-pub fn toDisambiguationOption(maybe_value: ?c.Disambiguation) c.Disambiguation_option {
-    return toOption(c.Disambiguation_option, maybe_value);
-}
-
-/// Convert a Zig `?OffsetDisambiguation` to a Rust `Option<OffsetDisambiguation>`.
-pub fn toOffsetDisambiguationOption(maybe_value: ?c.OffsetDisambiguation) c.OffsetDisambiguation_option {
-    return toOption(c.OffsetDisambiguation_option, maybe_value);
-}
-
-/// Convert a Zig `?PartialDate` to a Rust `Option<PartialDate>`.
-pub fn toPartialDateOption(maybe_value: ?c.PartialDate) c.PartialDate_option {
-    return toOption(c.PartialDate_option, maybe_value);
 }
 
 /// Convert a Zig `?RoundingMode` to a Rust `Option<RoundingMode>`.
@@ -140,10 +114,29 @@ pub fn toPartialTime(fields: anytype) c.PartialTime {
     };
 }
 
+/// Parse a calendar identifier (e.g. "iso8601", "gregory").
+pub fn parseCalendar(id: []const u8) !c.AnyCalendarKind {
+    return try extractResult(c.temporal_AnyCalendarKind_parse_temporal_calendar_string(toDiplomatStringView(id)));
+}
+
+/// The code unit type (`u8` or `u16`) if `T` is a slice of, or pointer to an array of,
+/// UTF-8 or UTF-16 text; otherwise null.
+pub fn stringChild(comptime T: type) ?type {
+    const ptr = switch (@typeInfo(T)) {
+        .pointer => |ptr| ptr,
+        else => return null,
+    };
+    const Child = switch (@typeInfo(ptr.child)) {
+        .array => |arr| arr.child,
+        else => ptr.child,
+    };
+    return if (Child == u8 or Child == u16) Child else null;
+}
+
 /// Parse the optional `calendar` identifier field; defaults to ISO 8601.
 pub fn calendarField(fields: anytype) !c.AnyCalendarKind {
     const id = stringField(fields, "calendar") orelse return c.AnyCalendarKind_Iso;
-    return try extractResult(c.temporal_AnyCalendarKind_parse_temporal_calendar_string(toDiplomatStringView(id)));
+    return parseCalendar(id);
 }
 
 /// Convert a Zig `?Overflow` to a Rust `Option<ArithmeticOverflow>`.
@@ -223,40 +216,27 @@ pub fn toUnitOption(maybe_value: ?c.Unit) c.Unit_option {
     return toOption(c.Unit_option, maybe_value);
 }
 
-// Wraps values from a `c.RelativeTo` or `c.OwnedRelativeTo`.
-pub const RelativeTo = union(enum) {
-    none,
-    owned_plain_date: *c.PlainDate,
-    owned_zoned_date_time: *c.ZonedDateTime,
-    borrowed_plain_date: *const c.PlainDate,
-    borrowed_zoned_date_time: *const c.ZonedDateTime,
+/// A `c.RelativeTo` together with the temporary `PlainDate` it may borrow.
+///
+/// The C API only accepts a date or a zoned date-time, so a `PlainDateTime` has to be
+/// converted first. Call `deinit()` once the C call that uses `inner` has returned.
+pub const RelativeTo = struct {
+    inner: c.RelativeTo = .{ .date = null, .zoned = null },
+    temporary: ?*c.PlainDate = null,
 
-    pub fn fromOwned(owned: c.OwnedRelativeTo) RelativeTo {
-        if (owned.date) |plain_date| {
-            return .{ .owned_plain_date = plain_date };
-        } else if (owned.zoned) |zoned_date_time| {
-            return .{ .owned_zoned_date_time = zoned_date_time };
-        } else {
-            return .none;
-        }
-    }
-
-    pub fn toRust(self: RelativeTo) c.RelativeTo {
-        return switch (self) {
-            .none => .{ .date = null, .zoned = null },
-            .owned_plain_date => |plain_date| .{ .date = plain_date, .zoned = null },
-            .owned_zoned_date_time => |zoned_date_time| .{ .date = null, .zoned = zoned_date_time },
-            .borrowed_plain_date => |plain_date| .{ .date = plain_date, .zoned = null },
-            .borrowed_zoned_date_time => |zoned_date_time| .{ .date = null, .zoned = zoned_date_time },
+    pub fn init(relative_to: ?dur.RelativeTo) !RelativeTo {
+        return switch (relative_to orelse return .{}) {
+            .plain_date => |pd| .{ .inner = .{ .date = pd.inner, .zoned = null } },
+            .zoned_date_time => |zdt| .{ .inner = .{ .date = null, .zoned = zdt.inner } },
+            .plain_date_time => |pdt| blk: {
+                const pd = try pdt.toPlainDate();
+                break :blk .{ .inner = .{ .date = pd.inner, .zoned = null }, .temporary = pd.inner };
+            },
         };
     }
 
     pub fn deinit(self: RelativeTo) void {
-        switch (self) {
-            .owned_plain_date => |plain_date| c.temporal_PlainDate_destroy(plain_date),
-            .owned_zoned_date_time => |zoned_date_time| c.temporal_ZonedDateTime_destroy(zoned_date_time),
-            else => {},
-        }
+        if (self.temporary) |plain_date| c.temporal_PlainDate_destroy(plain_date);
     }
 };
 
@@ -395,11 +375,6 @@ pub inline fn extractResult(result: anytype) TemporalError!Success(@TypeOf(resul
     const Union = @FieldType(@TypeOf(result), "unnamed_0");
     if (@hasField(Union, "err")) {
         const err = result.unnamed_0.err;
-        // const message = if (fromOption(err.msg)) |sv|
-        //     fromDiplomatStringView(sv)
-        // else
-        //     "(no error message)";
-
         return switch (err.kind) {
             c.ErrorKind_Generic => TemporalError.Generic,
             c.ErrorKind_Type => TemporalError.TypeError,
@@ -426,14 +401,6 @@ pub const to = struct {
         };
     }
 
-    pub fn toShowCalendar(val: anytype) c.ShowCalendar {
-        return switch (val) {
-            .auto => c.ShowCalendar_Auto,
-            .always => c.ShowCalendar_Always,
-            .never => c.ShowCalendar_Never,
-            .critical => c.ShowCalendar_Critical,
-        };
-    }
     pub fn toTimeZone(val: anytype) c.TimeZone {
         return val.inner;
     }
@@ -576,14 +543,6 @@ pub const to = struct {
             .microseconds = toOption(c.OptionF64, self.microseconds),
             .nanoseconds = toOption(c.OptionF64, self.nanoseconds),
         };
-    }
-
-    pub fn durRelativeTo(self: dur.RelativeTo) c.RelativeTo {
-        switch (self) {
-            .plain_date => |pd| return .{ .date = pd.inner },
-            .zoned_date_time => |zdt| return .{ .zoned = zdt.inner },
-            .plain_date_time => |pdt| return .{ .date = (pdt.toPlainDate() catch unreachable).inner },
-        }
     }
 
     pub fn roundingOpts(self: t.RoundingOptions) c.RoundingOptions {

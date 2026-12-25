@@ -167,9 +167,7 @@ pub fn calInit(
     nanosecond_val: u16,
     calendar: []const u8,
 ) !PlainDateTime {
-    const cal_view = abi.toDiplomatStringView(calendar);
-    const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
-    const cal_kind = try abi.extractResult(cal_result);
+    const cal_kind = try abi.parseCalendar(calendar);
     return wrapPlainDateTime(abi.c.temporal_PlainDateTime_try_new(
         year_val,
         month_val,
@@ -183,8 +181,6 @@ pub fn calInit(
         cal_kind,
     ));
 }
-
-const FromInit = union(enum) { plain_date: PlainDate, plain_date_time: PlainDateTime };
 
 /// Creates a PlainDateTime from epoch milliseconds in the given time zone.
 pub fn fromEpochMilliseconds(epoch_ms: i64, time_zone: t.TimeZone) !PlainDateTime {
@@ -213,41 +209,28 @@ pub fn from(info: anytype, opts: FromOptions) !PlainDateTime {
 
     if (T == PlainDateTime) return info.clone();
     if (T == PlainDate) return info.toPlainDateTime(null);
+    if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
+    if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainDateTime, PlainDate, string, or fields struct");
 
-    switch (@typeInfo(T)) {
-        .pointer => |ptr_info| {
-            const ChildType = switch (@typeInfo(ptr_info.child)) {
-                .array => |arr| arr.child,
-                else => ptr_info.child,
-            };
-
-            if (ChildType == u8) return fromUtf8(info);
-            if (ChildType == u16) return fromUtf16(info);
-            @compileError("from() expects a PlainDateTime, PlainDate, string, or fields struct");
-        },
-        .@"struct" => {
-            const partial = abi.c.PartialDateTime{
-                .date = try abi.toPartialDate(info),
-                .time = abi.toPartialTime(info),
-            };
-            return wrapPlainDateTime(abi.c.temporal_PlainDateTime_from_partial(partial, overflow));
-        },
-        else => @compileError("from() expects a PlainDateTime, PlainDate, string, or fields struct"),
-    }
+    const partial = abi.c.PartialDateTime{
+        .date = try abi.toPartialDate(info),
+        .time = abi.toPartialTime(info),
+    };
+    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_from_partial(partial, overflow));
 }
 
 fn fromUtf8(utf8: []const u8) !PlainDateTime {
     const view = abi.toDiplomatStringView(utf8);
-    const parsed = abi.c.temporal_ParsedDateTime_from_utf8(view);
-    const ptr = try abi.extractResult(parsed);
-    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_from_parsed(ptr));
+    const parsed = try abi.extractResult(abi.c.temporal_ParsedDateTime_from_utf8(view));
+    defer abi.c.temporal_ParsedDateTime_destroy(parsed);
+    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_from_parsed(parsed));
 }
 
 fn fromUtf16(utf16: []const u16) !PlainDateTime {
     const view = abi.toDiplomatString16View(utf16);
-    const parsed = abi.c.temporal_ParsedDateTime_from_utf16(view);
-    const ptr = try abi.extractResult(parsed);
-    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_from_parsed(ptr));
+    const parsed = try abi.extractResult(abi.c.temporal_ParsedDateTime_from_utf16(view));
+    defer abi.c.temporal_ParsedDateTime_destroy(parsed);
+    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_from_parsed(parsed));
 }
 
 /// Compares two PlainDateTime objects. Returns -1, 0, or 1.
@@ -447,9 +430,7 @@ pub fn with(self: PlainDateTime, partial: WithOptions) !PlainDateTime {
 
 /// Returns a new PlainDateTime with a different calendar.
 pub fn withCalendar(self: PlainDateTime, calendar: []const u8) !PlainDateTime {
-    const cal_view = abi.toDiplomatStringView(calendar);
-    const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
-    const cal_kind = try abi.extractResult(cal_result);
+    const cal_kind = try abi.parseCalendar(calendar);
     const ptr = abi.c.temporal_PlainDateTime_with_calendar(self.inner, cal_kind) orelse return abi.TemporalError.Generic;
 
     return .{ .inner = ptr };
@@ -494,23 +475,19 @@ pub fn toString(self: PlainDateTime, allocator: std.mem.Allocator, options: ToSt
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    const rounding_options = std.mem.zeroes(abi.c.ToStringRoundingOptions);
+    const rounding_options = abi.to.strRoundingOpts(.{
+        .fractional_second_digits = options.fractional_second_digits,
+        .smallest_unit = options.smallest_unit,
+        .rounding_mode = options.rounding_mode,
+    });
 
-    const display_cal: abi.c.DisplayCalendar = if (options.calendar_display) |cal| switch (cal) {
-        .auto => @intCast(abi.c.DisplayCalendar_Auto),
-        .always => @intCast(abi.c.DisplayCalendar_Always),
-        .never => @intCast(abi.c.DisplayCalendar_Never),
-        .critical => @intCast(abi.c.DisplayCalendar_Critical),
-    } else @intCast(abi.c.DisplayCalendar_Auto);
-
-    const result = abi.c.temporal_PlainDateTime_to_ixdtf_string(
+    _ = try abi.extractResult(abi.c.temporal_PlainDateTime_to_ixdtf_string(
         self.inner,
         rounding_options,
-        display_cal,
+        abi.to.calendarDisplay(options.calendar_display orelse .auto),
         &write.inner,
-    );
+    ));
 
-    if (!result.is_ok) return error.TemporalError;
     return try write.toOwnedSlice();
 }
 
@@ -937,4 +914,24 @@ test subtractWithOptions {
     try std.testing.expectEqual(@as(u8, 29), constrained.day());
 
     try std.testing.expectError(error.RangeError, dt.subtractWithOptions(one_month, .{ .overflow = .reject }));
+}
+
+test "toString precision and rounding options" {
+    const gpa = std.testing.allocator;
+    const dt = try PlainDateTime.init(2024, 2, 2, 13, 45, 30, 123, 456, 789);
+    defer dt.deinit();
+
+    const cases = [_]struct { ToStringOptions, []const u8 }{
+        .{ .{}, "2024-02-02T13:45:30.123456789" },
+        .{ .{ .fractional_second_digits = 0 }, "2024-02-02T13:45:30" },
+        .{ .{ .fractional_second_digits = 3 }, "2024-02-02T13:45:30.123" },
+        .{ .{ .smallest_unit = .minute }, "2024-02-02T13:45" },
+        .{ .{ .smallest_unit = .second, .rounding_mode = .ceil }, "2024-02-02T13:45:31" },
+        .{ .{ .smallest_unit = .second, .calendar_display = .always }, "2024-02-02T13:45:30[u-ca=iso8601]" },
+    };
+    for (cases) |case| {
+        const str = try dt.toString(gpa, case[0]);
+        defer gpa.free(str);
+        try std.testing.expectEqualStrings(case[1], str);
+    }
 }

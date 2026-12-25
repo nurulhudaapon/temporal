@@ -129,22 +129,8 @@ pub fn from(info: anytype) !Duration {
 
     if (T == Duration) return info.clone();
     if (T == PartialDuration) return fromPartialDuration(info);
-
-    // Handle string types (both literals and slices)
-    const type_info = @typeInfo(T);
-    switch (type_info) {
-        .pointer => {
-            const ptr = type_info.pointer;
-            const ChildType = switch (@typeInfo(ptr.child)) {
-                .array => |arr| arr.child,
-                else => ptr.child,
-            };
-
-            if (ChildType == u8) return fromUtf8(info);
-            if (ChildType == u16) return fromUtf16(info);
-        },
-        else => @compileError("from() expects a Duration, []const u8, or []const u16, or Temporal.Duration.PartialDuration"),
-    }
+    if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
+    @compileError("from() expects a Duration, []const u8, or []const u16, or Temporal.Duration.PartialDuration");
 }
 
 inline fn fromUtf16(text: []const u16) !Duration {
@@ -285,27 +271,18 @@ pub fn subtract(self: Duration, other: Duration) !Duration {
 ///
 /// See: [Temporal.Duration.round](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/round)
 pub fn round(self: Duration, options: RoundingOptions) !Duration {
-    const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    return wrapDuration(abi.c.temporal_Duration_round(self.inner, abi.to.durRoundingOpts(options), rel));
-}
-
-/// Round the duration with an explicit provider.
-fn roundWithProvider(self: Duration, options: RoundingOptions, relative_to: RelativeTo, provider: *const abi.c.Provider) !Duration {
-    return wrapDuration(abi.c.temporal_Duration_round_with_provider(self.inner, options.toCApi(), relative_to, provider));
+    const relative_to = try abi.RelativeTo.init(options.relative_to);
+    defer relative_to.deinit();
+    return wrapDuration(abi.c.temporal_Duration_round(self.inner, abi.to.durRoundingOpts(options), relative_to.inner));
 }
 
 /// Compares two durations, returning -1, 0, or 1 if this duration is shorter, equal, or longer than the other.
 ///
 /// See: [Temporal.Duration.compare](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/compare)
 pub fn compare(self: Duration, other: Duration, options: CompareOptions) !i8 {
-    const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    const res = abi.c.temporal_Duration_compare(self.inner, other.inner, rel);
-    return try abi.extractResult(res);
-}
-
-/// Compare two durations with an explicit provider.
-fn compareWithProvider(self: Duration, other: Duration, relative_to: RelativeTo, provider: *const abi.c.Provider) !i8 {
-    const res = abi.c.temporal_Duration_compare_with_provider(self.inner, other.inner, relative_to.toCApi(), provider);
+    const relative_to = try abi.RelativeTo.init(options.relative_to);
+    defer relative_to.deinit();
+    const res = abi.c.temporal_Duration_compare(self.inner, other.inner, relative_to.inner);
     return try abi.extractResult(res);
 }
 
@@ -313,15 +290,9 @@ fn compareWithProvider(self: Duration, other: Duration, relative_to: RelativeTo,
 ///
 /// See: [Temporal.Duration.total](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/total)
 pub fn total(self: Duration, options: TotalOptions) !f64 {
-    const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    const res = abi.c.temporal_Duration_total(self.inner, abi.to.unit(options.unit).?, rel);
-    return try abi.extractResult(res);
-}
-
-/// Get the total value of the duration with an explicit provider.
-fn totalWithProvider(self: Duration, options: TotalOptions, provider: *const abi.c.Provider) !f64 {
-    const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    const res = abi.c.temporal_Duration_total_with_provider(self.inner, options.unit.toCApi(), rel, provider);
+    const relative_to = try abi.RelativeTo.init(options.relative_to);
+    defer relative_to.deinit();
+    const res = abi.c.temporal_Duration_total(self.inner, abi.to.unit(options.unit).?, relative_to.inner);
     return try abi.extractResult(res);
 }
 
@@ -401,14 +372,6 @@ fn wrapDuration(res: anytype) !Duration {
     if (ptr == null) return abi.TemporalError.RangeError;
     return .{ .inner = ptr.? };
 }
-
-const OptionU8 = abi.c.OptionU8;
-const OptionU32 = abi.c.OptionU32;
-const OptionI64 = abi.c.OptionI64;
-const OptionF64 = abi.c.OptionF64;
-const Precision = abi.c.Precision;
-const UnitOption = abi.c.Unit_option;
-const RoundingModeOption = abi.c.RoundingMode_option;
 
 test init {
     // Create a simple duration: 1 hour, 30 minutes

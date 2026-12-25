@@ -73,20 +73,10 @@ pub fn init(
 pub fn from(info: anytype) !PlainTime {
     const T = @TypeOf(info);
     if (T == PlainTime) return .{ .inner = abi.c.temporal_PlainTime_clone(info.inner) orelse return abi.TemporalError.Generic };
+    if (comptime abi.stringChild(T)) |Child| return if (Child == u8) fromUtf8(info) else fromUtf16(info);
+    if (@typeInfo(T) != .@"struct") @compileError("from() expects a PlainTime, string, or fields struct");
 
-    switch (@typeInfo(T)) {
-        .pointer => |ptr| {
-            const Child = switch (@typeInfo(ptr.child)) {
-                .array => |arr| arr.child,
-                else => ptr.child,
-            };
-            if (Child == u8) return fromUtf8(info);
-            if (Child == u16) return fromUtf16(info);
-            @compileError("from() expects a PlainTime, string, or fields struct");
-        },
-        .@"struct" => return wrapPlainTime(abi.c.temporal_PlainTime_from_partial(abi.toPartialTime(info), abi.overflowField(info))),
-        else => @compileError("from() expects a PlainTime, string, or fields struct"),
-    }
+    return wrapPlainTime(abi.c.temporal_PlainTime_from_partial(abi.toPartialTime(info), abi.overflowField(info)));
 }
 
 fn fromUtf8(utf8: []const u8) !PlainTime {
